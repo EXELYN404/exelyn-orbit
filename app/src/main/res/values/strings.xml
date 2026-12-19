@@ -3054,7 +3054,7 @@
     <string name="accessibility_keep_image_colors_summary">Images and videos keep their original colors while a website color mode is on</string>
     <string name="lucky_play_with">Play with Lucky</string>
     <string name="lucky_prompt_title">Watch it in Lucky</string>
-    <string name="lucky_prompt_intro">Lucky is a free video player from the same developer as Exelyn Orbit, made to work hand in hand with it.</string>
+    <string name="lucky_prompt_intro">Lucky is a free video player that can open streams handed off from Exelyn Orbit.</string>
     <string name="lucky_feature_formats_title">Plays almost anything</string>
     <string name="lucky_feature_formats_summary">Its own engine opens HLS and DASH streams and nearly every video format.</string>
     <string name="lucky_feature_picture_title">Stunning picture and sound</string>

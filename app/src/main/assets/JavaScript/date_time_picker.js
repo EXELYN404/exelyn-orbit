@@ -1,7 +1,7 @@
 (function() {
     if (window.top !== window) return;
-    if (window.__clintDateTimePickerInit) return;
-    window.__clintDateTimePickerInit = true;
+    if (window.__orbitDateTimePickerInit) return;
+    window.__orbitDateTimePickerInit = true;
 
     var TYPES = ['date', 'time', 'datetime-local', 'month', 'week'];
     var nextId = 1;
@@ -51,7 +51,7 @@
         return value;
     }
 
-    window.__clintApplyDateTime = function(id, value) {
+    window.__orbitApplyDateTime = function(id, value) {
         if (!current || current.id !== id) return;
         var input = current.input;
         current = null;

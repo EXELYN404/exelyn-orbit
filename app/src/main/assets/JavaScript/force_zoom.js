@@ -1,7 +1,7 @@
 (function () {
-    if (window !== window.top || window.__clintForceZoom) return;
+    if (window !== window.top || window.__orbitForceZoom) return;
     try {
-        Object.defineProperty(window, "__clintForceZoom", { value: true });
+        Object.defineProperty(window, "__orbitForceZoom", { value: true });
     } catch (e) {
         return;
     }

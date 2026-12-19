@@ -1,25 +1,25 @@
 (function() {
-    if (window.__clintNotifInstalled) return;
-    window.__clintNotifInstalled = true;
+    if (window.__orbitNotifInstalled) return;
+    window.__orbitNotifInstalled = true;
     var _seq = 0;
     var _pending = {};
-    function ClintNotification(title, options) {
-        if (!(this instanceof ClintNotification)) return;
+    function OrbitNotification(title, options) {
+        if (!(this instanceof OrbitNotification)) return;
         options = options || {};
-        ClintNotificationBridge.postNotification(
+        OrbitNotificationBridge.postNotification(
             String(title || ''),
             String(options.body || ''),
             String(options.tag || '')
         );
     }
-    ClintNotification.prototype.close = function() {};
-    Object.defineProperty(ClintNotification, 'permission', {
+    OrbitNotification.prototype.close = function() {};
+    Object.defineProperty(OrbitNotification, 'permission', {
         get: function() {
-            return ClintNotificationBridge.getPermissionState(String(window.location.hostname || ''));
+            return OrbitNotificationBridge.getPermissionState(String(window.location.hostname || ''));
         },
         configurable: true
     });
-    ClintNotification.requestPermission = function(callback) {
+    OrbitNotification.requestPermission = function(callback) {
         var id = String(++_seq);
         return new Promise(function(resolve) {
             _pending[id] = function(result) {
@@ -27,12 +27,12 @@
                 if (typeof callback === 'function') callback(result);
                 resolve(result);
             };
-            ClintNotificationBridge.requestPermission(id);
+            OrbitNotificationBridge.requestPermission(id);
         });
     };
-    window._ClintResolvePermission = function(id, result) {
+    window._OrbitResolvePermission = function(id, result) {
         var cb = _pending[String(id)];
         if (cb) cb(result);
     };
-    window.Notification = ClintNotification;
+    window.Notification = OrbitNotification;
 })();
