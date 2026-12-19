@@ -127,10 +127,11 @@ object WebAppearance {
         }
     }
 
-    fun applyViewportMode(settings: WebSettings, desktop: Boolean) {
-        // A wide viewport is a desktop-only layout choice; mobile must keep the device width.
-        settings.useWideViewPort = desktop
-        settings.loadWithOverviewMode = desktop
+    fun applyViewportMode(settings: WebSettings) {
+        // Honour the page's own viewport meta in both modes. Responsive sites then use
+        // width=device-width on mobile, and overview mode keeps a wide page from being cropped.
+        settings.useWideViewPort = true
+        settings.loadWithOverviewMode = true
     }
 
     @Suppress("DEPRECATION")

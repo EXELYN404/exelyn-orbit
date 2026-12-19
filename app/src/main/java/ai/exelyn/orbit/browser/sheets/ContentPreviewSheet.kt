@@ -230,8 +230,8 @@ private fun PreviewWebView(
                         javaScriptEnabled = request.isPage
                         builtInZoomControls = true
                         displayZoomControls = false
-                        loadWithOverviewMode = request.isDesktop
-                        useWideViewPort = request.isDesktop
+                        loadWithOverviewMode = true
+                        useWideViewPort = true
                         userAgentString = buildPreviewUserAgent(ctx, request.isDesktop)
                         loadsImagesAutomatically = !disableImages
                         mediaPlaybackRequiresUserGesture = disableAutoplay
