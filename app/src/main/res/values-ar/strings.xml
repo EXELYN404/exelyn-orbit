@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">إخفاء شريط الحالة وشريط التنقل</string>
     <string name="shortcut_override_screen_on_title">إبقاء الشاشة مضاءة</string>
     <string name="shortcut_override_screen_on_summary">تبقى الشاشة مضاءة أثناء فتح هذا الاختصار</string>
-    <string name="shortcut_override_splash_title">شاشة البداية</string>
-    <string name="shortcut_override_splash_summary">عرض الأيقونة والاسم أثناء تحميل الصفحة</string>
     <string name="shortcut_override_open_at_start_title">الفتح دائمًا على صفحة البداية</string>
     <string name="shortcut_override_open_at_start_summary">فتح عنوان الاختصار في كل مرة بدلًا من آخر صفحة عرضتها</string>
     <string name="shortcut_override_capture_links_title">فتح الروابط المطابقة هنا</string>

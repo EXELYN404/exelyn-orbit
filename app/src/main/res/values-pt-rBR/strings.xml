@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Ocultar a barra de status e a barra de navegação</string>
     <string name="shortcut_override_screen_on_title">Manter a tela ligada</string>
     <string name="shortcut_override_screen_on_summary">A tela fica ligada enquanto este atalho está aberto</string>
-    <string name="shortcut_override_splash_title">Tela de abertura</string>
-    <string name="shortcut_override_splash_summary">Mostrar o ícone e o nome enquanto a página carrega</string>
     <string name="shortcut_override_open_at_start_title">Sempre abrir a página inicial</string>
     <string name="shortcut_override_open_at_start_summary">Abrir o endereço do atalho toda vez, em vez da última página que você viu</string>
     <string name="shortcut_override_capture_links_title">Abrir aqui os links deste site</string>

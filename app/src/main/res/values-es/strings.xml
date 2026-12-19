@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Ocultar la barra de estado y la barra de navegación</string>
     <string name="shortcut_override_screen_on_title">Mantener la pantalla encendida</string>
     <string name="shortcut_override_screen_on_summary">La pantalla sigue encendida mientras este acceso directo está abierto</string>
-    <string name="shortcut_override_splash_title">Pantalla de bienvenida</string>
-    <string name="shortcut_override_splash_summary">Mostrar el icono y el nombre mientras carga la página</string>
     <string name="shortcut_override_open_at_start_title">Abrir siempre la página de inicio</string>
     <string name="shortcut_override_open_at_start_summary">Abrir la dirección del acceso directo cada vez en lugar de la última página que viste</string>
     <string name="shortcut_override_capture_links_title">Abrir aquí los enlaces de este sitio</string>

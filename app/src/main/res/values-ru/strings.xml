@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Скрывать строку состояния и панель навигации</string>
     <string name="shortcut_override_screen_on_title">Не выключать экран</string>
     <string name="shortcut_override_screen_on_summary">Экран не гаснет, пока открыт этот ярлык</string>
-    <string name="shortcut_override_splash_title">Заставка</string>
-    <string name="shortcut_override_splash_summary">Показывать значок и название, пока загружается страница</string>
     <string name="shortcut_override_open_at_start_title">Всегда открывать начальную страницу</string>
     <string name="shortcut_override_open_at_start_summary">Каждый раз открывать адрес ярлыка, а не последнюю просмотренную страницу</string>
     <string name="shortcut_override_capture_links_title">Открывать ссылки на этот сайт здесь</string>
