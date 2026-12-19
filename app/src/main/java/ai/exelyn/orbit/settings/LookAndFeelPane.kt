@@ -34,7 +34,7 @@ import ai.exelyn.orbit.browser.toolbar.ToolbarPrefs
 fun LookAndFeelPane(activity: SettingsActivity) {
     val prefs = remember { PreferenceManager.getDefaultSharedPreferences(activity) }
     fun LookAndFeelUiState.reload() {
-        theme = prefs[AppearancePrefs.THEME]
+        theme = prefs[AppearancePrefs.THEME].trim().lowercase()
         accent = prefs[AppearancePrefs.ACCENT]
         intensity = prefs[AppearancePrefs.INTENSITY]
         appIcon = AppIcon.current(activity)

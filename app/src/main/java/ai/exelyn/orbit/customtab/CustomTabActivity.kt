@@ -61,6 +61,7 @@ import ai.exelyn.orbit.base.OrbitActivity
 import ai.exelyn.orbit.browser.MainActivity
 import ai.exelyn.orbit.browser.delegates.DownloadFolderPickerHost
 import ai.exelyn.orbit.browser.delegates.applyUserAgentMetadata
+import ai.exelyn.orbit.browser.delegates.darkModeScript
 import ai.exelyn.orbit.browser.delegates.desktopClientHints
 import ai.exelyn.orbit.browser.delegates.downloadFolderPickerIntent
 import ai.exelyn.orbit.browser.delegates.userAgentFor
@@ -74,7 +75,9 @@ import ai.exelyn.orbit.ui.OverlayHostActivity
 import ai.exelyn.orbit.ui.SnackbarHostActivity
 import ai.exelyn.orbit.browser.webview.OrbitWebView
 import ai.exelyn.orbit.browser.webview.OrbitWebViewClient
+import ai.exelyn.orbit.browser.webview.WebAppearance
 import ai.exelyn.orbit.quiver.engine.QuiverGuardWebIntegration
+import ai.exelyn.orbit.ui.theme.ThemeMode
 import ai.exelyn.orbit.ui.listscreen.ListMenuItem
 import ai.exelyn.orbit.ui.theme.OrbitComposeTheme
 import ai.exelyn.orbit.ui.theme.LocalOrbitColors
@@ -92,6 +95,7 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
     private val desktopMode = DesktopMode(SitePermissionDesktopChoices(this))
     private var desktopScript: ScriptHandler? = null
     private var darkScript: ScriptHandler? = null
+    private var appliedDark: Boolean? = null
     private var webView: OrbitWebView? = null
     private var pageTitle by mutableStateOf("")
     private var pageUrl by mutableStateOf("")
@@ -136,7 +140,6 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
             builtInZoomControls = true
             displayZoomControls = false
         }
-        WebAppearance.applyDarkMode(view.settings, prefs)
         desktopMode.settleFor(startUrl, false)
         applyDesktopMode(view)
         applyDarkMode(view)
@@ -155,8 +158,8 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
             onPageStartedCallback = { url -> onPageStarted(view, url) },
             onPageFinishedCallback = {
                 val follow = WebAppearance.followsAppTheme(prefs)
-                if (WebAppearance.darkensPages(prefs, follow) && !WebAppearance.hasNativeDarkening()) {
-                    view.evaluateJavascript(loadJsAsset("dark_mode.js"), null)
+                if (WebAppearance.darkensPages(prefs, follow)) {
+                    view.evaluateJavascript(darkModeScript(), null)
                 }
             },
             onTabUrlUpdatedCallback = { _, url -> pageUrl = url },
@@ -250,10 +253,26 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         darkScript?.remove()
         darkScript = null
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        if (!WebAppearance.darkensPages(prefs, WebAppearance.followsAppTheme(prefs))) return
-        if (!WebAppearance.hasNativeDarkening() && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            darkScript = PageScriptGuard.add(view, loadJsAsset("dark_mode.js"), setOf("*"))
+        val follow = WebAppearance.followsAppTheme(prefs)
+        val dark = WebAppearance.darkensPages(prefs, follow)
+        appliedDark = dark
+        WebAppearance.applyDarkMode(view.settings, prefs, follow)
+        WebAppearance.syncContentScheme(view, prefs, follow)
+        if (!dark) {
+            WebAppearance.removeDarkModeStyle(view)
+            return
         }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            darkScript = PageScriptGuard.add(view, darkModeScript(), setOf("*"))
+        }
+    }
+
+    override fun onSystemUiModeChanged() {
+        val view = webView ?: return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        if (WebAppearance.followsAppTheme(prefs) && appliedThemeMode() != ThemeMode.SYSTEM) return
+        applyDarkMode(view)
+        view.reload()
     }
 
     private fun loadPage(view: OrbitWebView, url: String) {
@@ -265,7 +284,15 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
     }
 
     private fun onPageStarted(view: OrbitWebView, url: String) {
-        if (DesktopMode.webHostOf(url) == null || desktopMode.releaseReload(url)) return
+        if (DesktopMode.webHostOf(url) == null) {
+            if (desktopMode.enabled) {
+                desktopMode.leaveSite()
+                applyDesktopMode(view)
+                view.reload()
+            }
+            return
+        }
+        if (desktopMode.releaseReload(url)) return
         if (!desktopMode.settleFor(url, false)) return
         applyDesktopMode(view)
         if (desktopMode.enabled) desktopMode.holdReload(url)
@@ -274,7 +301,8 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
 
     private fun toggleDesktopMode() {
         val view = webView ?: return
-        val url = view.url
+        val url = view.url ?: return
+        if (DesktopMode.webHostOf(url) == null) return
         desktopMode.toggle(url, false)
         applyDesktopMode(view)
         reloadPage(view, url)
@@ -336,7 +364,17 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
 
     override fun onResume() {
         super.onResume()
-        webView?.onResume()
+        webView?.let {
+            it.onResume()
+            val wasDark = appliedDark
+            applyDarkMode(it)
+            if (wasDark != null && wasDark != appliedDark && it.url != null) it.reload()
+            val url = it.url
+            if (url != null && desktopMode.settleFor(url, false)) {
+                applyDesktopMode(it)
+                it.reload()
+            }
+        }
     }
 
     override fun onPause() {

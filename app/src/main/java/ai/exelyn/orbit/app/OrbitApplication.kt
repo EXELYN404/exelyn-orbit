@@ -62,7 +62,7 @@ class OrbitApplication : Application() {
 
     fun applyNightMode() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val theme = prefs[AppearancePrefs.THEME]
+        val theme = prefs[AppearancePrefs.THEME].trim().lowercase()
         AppCompatDelegate.setDefaultNightMode(
             when (theme) {
                 "dark" -> AppCompatDelegate.MODE_NIGHT_YES

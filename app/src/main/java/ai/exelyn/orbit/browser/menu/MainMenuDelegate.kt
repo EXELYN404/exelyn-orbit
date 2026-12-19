@@ -166,19 +166,20 @@ internal fun MainActivity.buildMenuSnapshot(previous: BrowserMenuSnapshot?): Bro
         openInAppLabel = cachedPage?.openInAppLabel
     )
     val isHttp = currentUrl.startsWith("http://") || currentUrl.startsWith("https://")
+    val isWebPage = isHttp && !isOrbitHomeUrl(currentUrl)
 
     return BrowserMenuSnapshot(
         url = currentUrl,
         isIncognito = tab?.isIncognito == true,
         title = tab?.title.orEmpty(),
         isSecure = currentUrl.startsWith("https://"),
-        isWebPage = isHttp && !isOrbitHomeUrl(currentUrl),
+        isWebPage = isWebPage,
         showNavRow = position != "split",
         canGoBack = wv?.canGoBack() == true,
         canGoForward = wv?.canGoForward() == true,
         page = page,
         isLoading = uiState.isPageLoading,
-        isDesktopMode = desktopMode.enabled,
+        isDesktopMode = tab?.webView?.appliedDesktopMode == true && isWebPage,
         isWebThemeFollowingApp = resolveWebThemeFollow(currentUrl, tab?.isIncognito == true),
         isDataSaverEnabled = prefs[DataSaverMode.ENABLED],
         pendingDownloadCount = OrbitDownloadManager.downloadsFlow.value

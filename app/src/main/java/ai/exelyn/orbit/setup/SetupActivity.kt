@@ -76,7 +76,7 @@ class SetupActivity : OrbitActivity(), OverlayHostActivity {
             it != SetupStep.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
         }
         uiState = SetupUiState(steps, SetupUiState.initialScrollFrom(savedInstanceState, steps)).apply {
-            theme = prefs[AppearancePrefs.THEME]
+            theme = prefs[AppearancePrefs.THEME].trim().lowercase()
             accent = prefs[AppearancePrefs.ACCENT]
             intensity = prefs[AppearancePrefs.INTENSITY]
             language = prefs.getString(LocaleHelper.PREF_APP_LANGUAGE, LocaleHelper.LANGUAGE_SYSTEM) ?: LocaleHelper.LANGUAGE_SYSTEM

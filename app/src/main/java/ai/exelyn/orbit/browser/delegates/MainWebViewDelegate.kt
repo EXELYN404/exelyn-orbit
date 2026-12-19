@@ -63,13 +63,14 @@ internal fun MainActivity.createWebView(isIncognito: Boolean, profileId: String 
     settings.setSupportMultipleWindows(true)
     settings.builtInZoomControls = true
     settings.displayZoomControls = false
-    WebAppearance.applyViewportMode(settings, desktopMode.enabled)
+    // New tabs always start mobile; desktop mode is applied per URL once the tab knows where it goes.
+    WebAppearance.applyViewportMode(settings, false)
     settings.mediaPlaybackRequiresUserGesture = DataSaverMode.isActive(prefs, DataSaverMode.DISABLE_AUTOPLAY)
     settings.allowFileAccess = false
     settings.allowContentAccess = false
     settings.safeBrowsingEnabled = false
-    settings.userAgentString = buildUserAgent()
-    applyUserAgentMetadata(webView)
+    settings.userAgentString = userAgentFor(false)
+    applyUserAgentMetadata(webView, false)
     if (!isIncognito && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
         WebSettingsCompat.setWebAuthenticationSupport(settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_APP)
     }
@@ -184,8 +185,8 @@ internal fun MainActivity.installServiceWorkerMediaCapture() {
     })
 }
 
-internal fun MainActivity.buildDesktopHeaders(): Map<String, String>? =
-    if (desktopMode.enabled) desktopClientHints() else null
+internal fun MainActivity.buildDesktopHeaders(desktop: Boolean = desktopMode.enabled): Map<String, String>? =
+    if (desktop) desktopClientHints() else null
 
 internal fun Context.desktopClientHints(): Map<String, String> {
     val defaultUA = WebSettings.getDefaultUserAgent(this)
@@ -248,9 +249,12 @@ internal fun MainActivity.removeDataSaverMediaScript(tab: BrowserTab) {
 internal fun MainActivity.isDoNotTrackActive(): Boolean =
     prefs.getBoolean("do_not_track", true)
 
-internal fun MainActivity.buildRequestHeaders(url: String? = null): Map<String, String>? {
+internal fun MainActivity.buildRequestHeaders(
+    url: String? = null,
+    desktop: Boolean = desktopMode.enabled
+): Map<String, String>? {
     val headers = LinkedHashMap<String, String>()
-    buildDesktopHeaders()?.let { headers.putAll(it) }
+    if (desktop) headers.putAll(desktopClientHints())
     if (isSaveDataActive(url)) headers["Save-Data"] = "on"
     if (isDoNotTrackActive()) headers["DNT"] = "1"
     if (isGlobalPrivacyControlActive()) headers["Sec-GPC"] = "1"
@@ -273,7 +277,8 @@ internal fun MainActivity.removeDoNotTrackScript(tab: BrowserTab) {
 internal fun MainActivity.reloadActiveTabWithHeaders() {
     val activeWebView = tabManager.activeTab?.webView
     val activeUrl = activeWebView?.url
-    val reloadHeaders = buildRequestHeaders(activeUrl)
+    val reloadDesktop = activeWebView?.let { it.desktopHintsFor(it.appliedDesktopMode) } ?: desktopMode.enabled
+    val reloadHeaders = buildRequestHeaders(activeUrl, reloadDesktop)
     if (activeWebView != null && reloadHeaders != null && activeUrl != null && activeUrl.startsWith("http")) {
         activeWebView.loadUrl(activeUrl, reloadHeaders)
     } else {
@@ -363,13 +368,12 @@ internal fun MainActivity.applyAutofillSettings() {
     OrbitAutofill.cancel(this)
 }
 
-internal fun MainActivity.applyUserAgentMetadata(webView: WebView) = applyUserAgentMetadata(webView, desktopMode.enabled)
-
 internal fun Context.applyUserAgentMetadata(webView: WebView, desktop: Boolean) {
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return
+    val defaultUA = WebSettings.getDefaultUserAgent(this)
+    val actualUA = webView.settings.userAgentString ?: defaultUA
+    val chromeVersion = Regex("Chrome/([\\d.]+)").find(actualUA)?.groupValues?.get(1) ?: "134.0.0.0"
     if (desktop) {
-        val defaultUA = WebSettings.getDefaultUserAgent(this)
-        val chromeVersion = Regex("Chrome/([\\d.]+)").find(defaultUA)?.groupValues?.get(1) ?: "134.0.0.0"
         val majorVersion = chromeVersion.substringBefore(".")
         val brands = listOf(
             UserAgentMetadata.BrandVersion.Builder()
@@ -387,26 +391,32 @@ internal fun Context.applyUserAgentMetadata(webView: WebView, desktop: Boolean) 
                 .setPlatform("Windows")
                 .build()
         )
-    } else if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean("custom_user_agent", true)) {
-        WebSettingsCompat.setUserAgentMetadata(
-            webView.settings,
-            GenericUserAgent.metadata(WebSettings.getDefaultUserAgent(this))
-        )
     } else {
+        val customUa = PreferenceManager.getDefaultSharedPreferences(this).getBoolean("custom_user_agent", true)
         WebSettingsCompat.setUserAgentMetadata(
             webView.settings,
-            UserAgentMetadata.Builder().build()
+            GenericUserAgent.metadata(
+                actualUA,
+                mobile = customUa || actualUA.contains("Mobile", ignoreCase = true)
+            )
         )
     }
 }
 
 internal fun MainActivity.applyUserAgent() {
-    val ua = buildUserAgent()
-    tabManager.tabs.forEach {
-        it.webView.settings.userAgentString = it.webView.customUserAgent ?: ua
-        applyUserAgentMetadata(it.webView)
+    tabManager.tabs.forEach { tab ->
+        val desktop = tab.webView.appliedDesktopMode
+        tab.webView.settings.userAgentString = tab.webView.customUserAgent ?: userAgentFor(desktop)
+        applyUserAgentMetadata(tab.webView, tab.webView.desktopHintsFor(desktop))
     }
     tabManager.activeTab?.webView?.reload()
+}
+
+private val MOBILE_UA = Regex("Mobile|Android|iPhone|iPad|iPod", RegexOption.IGNORE_CASE)
+
+internal fun OrbitWebView.desktopHintsFor(desktop: Boolean): Boolean {
+    val custom = customUserAgent ?: return desktop
+    return !MOBILE_UA.containsMatchIn(custom)
 }
 
 internal fun MainActivity.addDesktopScript(tab: BrowserTab) {
@@ -419,44 +429,65 @@ internal fun MainActivity.removeDesktopScript(tab: BrowserTab) {
     desktopScriptHandlers.remove(tab.id)?.remove()
 }
 
+internal fun Context.darkModeScript(nativeDarkening: Boolean = WebAppearance.hasNativeDarkening()): String =
+    "window.__orbitNativeDarkening=$nativeDarkening;\n" + loadJsAsset("dark_mode.js")
+
 internal fun MainActivity.addDarkModeScript(tab: BrowserTab) {
+    val forced = shortcutOverridesFor(tab)?.darkMode
+    if (forced != null) {
+        syncDarkModeScript(tab, forced)
+        return
+    }
     val follow = resolveWebThemeFollow(tab.pendingUrl ?: tab.webView.url ?: tab.url, tab.isIncognito)
     syncDarkModeScript(tab, WebAppearance.darkensPages(prefs, follow))
 }
 
 internal fun MainActivity.syncDarkModeScript(tab: BrowserTab, dark: Boolean) {
+    if (!dark) WebAppearance.removeDarkModeStyle(tab.webView)
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
     removeDarkModeScript(tab)
-    // Native darkening already transforms the page; the invert fallback would double-invert it.
-    if (!dark || WebAppearance.hasNativeDarkening()) return
-    darkModeScriptHandlers[tab.id] = PageScriptGuard.add(tab.webView, loadJsAsset("dark_mode.js"), setOf("*"))
+    if (!dark) return
+    // The script itself detects pages that native darkening already handled, so it is safe to
+    // keep as a fallback for pages that opt out of dark rendering.
+    darkModeScriptHandlers[tab.id] =
+        PageScriptGuard.add(tab.webView, darkModeScript(WebAppearance.hasNativeDarkening()), setOf("*"))
 }
 
 internal fun MainActivity.removeDarkModeScript(tab: BrowserTab) {
     darkModeScriptHandlers.remove(tab.id)?.remove()
 }
 
-internal fun MainActivity.applyDesktopModeToTabs() {
-    val ua = buildUserAgent()
-    tabManager.tabs.forEach { tab ->
-        tab.webView.settings.userAgentString = tab.webView.customUserAgent ?: ua
-        WebAppearance.applyViewportMode(tab.webView.settings, desktopMode.enabled)
-        applyUserAgentMetadata(tab.webView)
-        if (desktopMode.enabled) addDesktopScript(tab) else removeDesktopScript(tab)
-    }
+internal fun MainActivity.applyDesktopModeToTab(tab: BrowserTab, desktop: Boolean = desktopMode.enabled) {
+    tab.webView.settings.userAgentString = tab.webView.customUserAgent ?: userAgentFor(desktop)
+    WebAppearance.applyViewportMode(tab.webView.settings, desktop)
+    applyUserAgentMetadata(tab.webView, tab.webView.desktopHintsFor(desktop))
+    if (desktop) addDesktopScript(tab) else removeDesktopScript(tab)
+    tab.webView.appliedDesktopMode = desktop
 }
 
 internal fun MainActivity.syncDesktopModeForUrl(url: String): Boolean {
-    if (!desktopMode.settleFor(url, tabManager.activeTab?.isIncognito == true)) return false
-    applyDesktopModeToTabs()
-    return true
+    val tab = tabManager.activeTab
+    if (DesktopMode.webHostOf(url) == null) {
+        val wasDesktop = tab?.webView?.appliedDesktopMode == true
+        desktopMode.leaveSite()
+        if (wasDesktop) tab?.let { applyDesktopModeToTab(it, desktop = false) }
+        return wasDesktop
+    }
+    desktopMode.settleFor(url, tab?.isIncognito == true)
+    val needsApply = tab != null && tab.webView.appliedDesktopMode != desktopMode.enabled
+    if (needsApply) tab?.let { applyDesktopModeToTab(it) }
+    return needsApply
 }
 
 internal fun MainActivity.onDesktopPageStarted(url: String) {
-    if (DesktopMode.webHostOf(url) == null || desktopMode.releaseReload(url)) return
+    if (DesktopMode.webHostOf(url) == null) {
+        if (syncDesktopModeForUrl(url)) tabManager.activeTab?.webView?.reload()
+        return
+    }
+    if (desktopMode.releaseReload(url)) return
     if (!syncDesktopModeForUrl(url)) return
     val wv = tabManager.activeTab?.webView ?: return
-    val headers = buildDesktopHeaders()
+    val headers = buildDesktopHeaders(wv.desktopHintsFor(wv.appliedDesktopMode))
     if (headers == null) {
         wv.reload()
         return
@@ -466,9 +497,12 @@ internal fun MainActivity.onDesktopPageStarted(url: String) {
 }
 
 internal fun MainActivity.toggleDesktopMode() {
-    val tab = tabManager.activeTab
-    desktopMode.toggle(tab?.webView?.url, tab?.isIncognito == true)
-    applyDesktopModeToTabs()
+    val tab = tabManager.activeTab ?: return
+    val url = tab.webView.url ?: return
+    // The new tab page has no site to remember; desktop mode is per-site.
+    if (DesktopMode.webHostOf(url) == null) return
+    desktopMode.toggle(url, tab.isIncognito)
+    applyDesktopModeToTab(tab)
     reloadActiveTabWithHeaders()
 }
 

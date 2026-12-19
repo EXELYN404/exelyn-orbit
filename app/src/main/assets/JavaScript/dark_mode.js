@@ -18,21 +18,49 @@
         return luminance < 0.5;
     }
 
-    function apply() {
-        if (document.getElementById(id)) return;
-        var body = document.body;
-        var root = document.documentElement;
-        if (!root) return;
-
+    function declaredScheme(root) {
+        var scheme = '';
         try {
-            root.style.colorScheme = 'dark';
+            scheme = String(getComputedStyle(root).colorScheme || '').toLowerCase();
         } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) scheme += ' ' + String(meta.getAttribute('content') || '').toLowerCase();
+        return scheme;
+    }
 
+    function pageIsDark(root) {
+        var body = document.body;
         var background = body ? getComputedStyle(body).backgroundColor : '';
         if (isTransparent(background)) {
             background = getComputedStyle(root).backgroundColor;
         }
-        if (!isTransparent(background) && isDark(background)) return;
+        return !isTransparent(background) && isDark(background);
+    }
+
+    function nativeHandlesPage(root) {
+        if (window.__orbitNativeDarkening !== true) return false;
+        var prefersDark = false;
+        try {
+            prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } catch (e) {}
+        if (!prefersDark) return false;
+        // `color-scheme: only light` explicitly opts a page out of native auto-darkening.
+        return declaredScheme(root).indexOf('only light') === -1;
+    }
+
+    function apply() {
+        if (document.getElementById(id)) return;
+        var root = document.documentElement;
+        if (!root) return;
+
+        // Native darkening already repaints normal pages; only invert pages it leaves light
+        // (for example pages that explicitly declare a light-only color scheme).
+        if (nativeHandlesPage(root)) return;
+        if (pageIsDark(root)) return;
+
+        try {
+            root.style.colorScheme = 'dark';
+        } catch (e) {}
 
         var style = document.createElement('style');
         style.id = id;

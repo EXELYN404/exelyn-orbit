@@ -26,7 +26,7 @@ object GenericUserAgent {
         return if (enabled) mobile(defaultUserAgent) else defaultUserAgent
     }
 
-    fun metadata(defaultUserAgent: String): UserAgentMetadata {
+    fun metadata(defaultUserAgent: String, mobile: Boolean = true): UserAgentMetadata {
         val major = majorVersion(defaultUserAgent)
         val full = "$major.0.0.0"
         val brands = listOf(
@@ -40,7 +40,7 @@ object GenericUserAgent {
         return UserAgentMetadata.Builder()
             .setBrandVersionList(brands)
             .setFullVersion(full)
-            .setMobile(true)
+            .setMobile(mobile)
             .setPlatform("Android")
             .setPlatformVersion(PLATFORM_VERSION)
             .setModel(MODEL)

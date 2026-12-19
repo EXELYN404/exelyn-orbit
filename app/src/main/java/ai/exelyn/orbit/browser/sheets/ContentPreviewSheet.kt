@@ -1,6 +1,6 @@
 package ai.exelyn.orbit.browser.sheets
 import ai.exelyn.orbit.ui.rememberOrbitSheetState
-import ai.exelyn.orbit.ui.theme.SystemDarkState
+import ai.exelyn.orbit.browser.delegates.darkModeScript
 import androidx.compose.material.icons.automirrored.filled.ChromeReaderMode
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.preference.PreferenceManager
 import ai.exelyn.orbit.settings.datasaver.DataSaverMode
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewFeature
 import ai.exelyn.orbit.R
 import ai.exelyn.orbit.browser.MainActivity
@@ -210,13 +211,12 @@ private fun PreviewWebView(
     onPreviewLinkLongPress: (PreviewLinkLongPressRequest) -> Unit
 ) {
 
-    val systemDark = SystemDarkState.isDark
     CompositionLocalProvider(LocalOverscrollFactory provides null) {
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             AndroidView(
                 modifier = Modifier.fillParentMaxSize(),
-                update = { wv -> if (!request.isReaderMode) applyPreviewDarkMode(wv.context, wv, systemDark) },
+                update = { wv -> if (!request.isReaderMode) applyPreviewDarkMode(wv.context, wv) },
                 factory = { ctx ->
                     val prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
                     val disableImages = DataSaverMode.isActive(prefs, DataSaverMode.DISABLE_IMAGES)
@@ -241,13 +241,6 @@ private fun PreviewWebView(
                     if (request.isPage && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         PageScriptGuard.add(wv, activity.loadJsAsset("link_touch_tracker.js"), setOf("*"))
                     }
-                    if (!request.isReaderMode &&
-                        WebAppearance.darkensPages(prefs, WebAppearance.followsAppTheme(prefs)) &&
-                        !WebAppearance.hasNativeDarkening() &&
-                        WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
-                    ) {
-                        PageScriptGuard.add(wv, ctx.loadJsAsset("dark_mode.js"), setOf("*"))
-                    }
                     if (request.isDesktop && request.isPage && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         PageScriptGuard.add(wv, activity.loadJsAsset("desktop_mode.js"), setOf("*"))
                     }
@@ -255,7 +248,7 @@ private fun PreviewWebView(
                         PageScriptGuard.add(wv, activity.loadJsAsset("disable_autoplay.js"), setOf("*"))
                     }
 
-                    if (!request.isReaderMode) applyPreviewDarkMode(ctx, wv, systemDark)
+                    if (!request.isReaderMode) applyPreviewDarkMode(ctx, wv)
 
                     wv.setOnScrollChangeListener { _, _, scrollY, _, _ -> onScrollYChanged(scrollY) }
                     wv.setOnTouchListener { view, _ -> view.parent?.requestDisallowInterceptTouchEvent(true); false }
@@ -269,10 +262,8 @@ private fun PreviewWebView(
                                 val pageHost = runCatching { URL(pageUrl).host }.getOrElse { "" }
                                 if (!pageTitle.isNullOrEmpty()) onTitleChanged(pageTitle)
                                 if (pageHost.isNotEmpty()) onUrlChanged(pageHost)
-                                if (WebAppearance.darkensPages(prefs, WebAppearance.followsAppTheme(prefs)) &&
-                                    !WebAppearance.hasNativeDarkening()
-                                ) {
-                                    wv.evaluateJavascript(ctx.loadJsAsset("dark_mode.js"), null)
+                                if (WebAppearance.darkensPages(prefs, WebAppearance.followsAppTheme(prefs))) {
+                                    wv.evaluateJavascript(ctx.darkModeScript(), null)
                                 }
                             }
 
@@ -392,6 +383,22 @@ private fun buildDesktopHeaders(webView: WebView): Map<String, String> {
     )
 }
 
-private fun applyPreviewDarkMode(context: Context, webView: WebView, systemDark: Boolean) {
-    WebAppearance.applyDarkMode(webView.settings, PreferenceManager.getDefaultSharedPreferences(context), systemDark = systemDark)
+private val previewDarkScripts = java.util.WeakHashMap<WebView, ScriptHandler>()
+
+private fun applyPreviewDarkMode(context: Context, webView: WebView) {
+    val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+    val follow = WebAppearance.followsAppTheme(prefs)
+    val dark = WebAppearance.darkensPages(prefs, follow)
+    WebAppearance.applyDarkMode(webView.settings, prefs, follow)
+    WebAppearance.syncContentScheme(webView, prefs, follow)
+    if (dark) {
+        if (previewDarkScripts[webView] == null &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+        ) {
+            previewDarkScripts[webView] = PageScriptGuard.add(webView, context.darkModeScript(), setOf("*"))
+        }
+    } else {
+        previewDarkScripts.remove(webView)?.remove()
+        WebAppearance.removeDarkModeStyle(webView)
+    }
 }

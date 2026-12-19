@@ -20,7 +20,7 @@ internal class WidgetPalette(
 
 internal fun widgetPalette(context: Context): WidgetPalette {
     val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-    val theme = prefs[AppearancePrefs.THEME]
+    val theme = prefs[AppearancePrefs.THEME].trim().lowercase()
     val accent = prefs[AppearancePrefs.ACCENT]
     val intensity = prefs[AppearancePrefs.INTENSITY]
     val light = resolveOrbitColors(context, true, accent, intensity)

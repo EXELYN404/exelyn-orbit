@@ -79,6 +79,10 @@ internal fun MainActivity.toggleWebTheme() {
                 if (newFollow) SitePermissionDatabase.STATE_ALLOW else SitePermissionDatabase.STATE_DENY
             )
         }
+    } else if (host == null && !tab.isIncognito) {
+        // Toggled from the home page: make the global choice persistent and visible in settings.
+        prefs.edit().putBoolean(WebAppearance.PREF_FOLLOW_APP_THEME, newFollow).apply()
+        webThemeSessionFollow = null
     } else {
         webThemeSessionFollow = newFollow
     }
