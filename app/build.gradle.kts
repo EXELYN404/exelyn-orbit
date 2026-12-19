@@ -30,8 +30,8 @@ android {
         applicationId = "ai.exelyn.orbit"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
     val hasSigningConfig = localProperties.getProperty("signingConfig.storePassword") != null

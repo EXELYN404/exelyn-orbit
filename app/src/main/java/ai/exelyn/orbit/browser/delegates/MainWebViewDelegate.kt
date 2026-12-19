@@ -429,6 +429,17 @@ internal fun MainActivity.removeDesktopScript(tab: BrowserTab) {
     desktopScriptHandlers.remove(tab.id)?.remove()
 }
 
+internal fun MainActivity.addMobileViewportScript(tab: BrowserTab) {
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+    removeMobileViewportScript(tab)
+    mobileViewportScriptHandlers[tab.id] =
+        PageScriptGuard.add(tab.webView, loadJsAsset("mobile_viewport.js"), setOf("*"))
+}
+
+internal fun MainActivity.removeMobileViewportScript(tab: BrowserTab) {
+    mobileViewportScriptHandlers.remove(tab.id)?.remove()
+}
+
 internal fun Context.darkModeScript(nativeDarkening: Boolean = WebAppearance.hasNativeDarkening()): String =
     "window.__orbitNativeDarkening=$nativeDarkening;\n" + loadJsAsset("dark_mode.js")
 
@@ -461,7 +472,13 @@ internal fun MainActivity.applyDesktopModeToTab(tab: BrowserTab, desktop: Boolea
     tab.webView.settings.userAgentString = tab.webView.customUserAgent ?: userAgentFor(desktop)
     WebAppearance.applyViewportMode(tab.webView.settings)
     applyUserAgentMetadata(tab.webView, tab.webView.desktopHintsFor(desktop))
-    if (desktop) addDesktopScript(tab) else removeDesktopScript(tab)
+    if (desktop) {
+        removeMobileViewportScript(tab)
+        addDesktopScript(tab)
+    } else {
+        addMobileViewportScript(tab)
+        removeDesktopScript(tab)
+    }
     tab.webView.appliedDesktopMode = desktop
 }
 

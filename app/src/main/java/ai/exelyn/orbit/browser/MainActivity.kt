@@ -151,6 +151,7 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
     internal lateinit var prefs: SharedPreferences
     internal val tabManager = TabManager()
     internal val desktopScriptHandlers = mutableMapOf<String, ScriptHandler>()
+    internal val mobileViewportScriptHandlers = mutableMapOf<String, ScriptHandler>()
     internal val darkModeScriptHandlers = mutableMapOf<String, ScriptHandler>()
     internal val autoplayScriptHandlers = mutableMapOf<String, ScriptHandler>()
     internal val saveDataScriptHandlers = mutableMapOf<String, ScriptHandler>()

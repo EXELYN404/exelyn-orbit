@@ -27,6 +27,7 @@ internal fun MainActivity.discardTabs(tabs: List<BrowserTab>) {
         val index = tabManager.indexOf(tab.id)
         if (index == -1) return@forEach
         removeDesktopScript(tab)
+        removeMobileViewportScript(tab)
         onQuiverGuardTabClosed(tab)
         uiState.megaOffers.remove(tab.id)
         MediaCaptureStore.removeTab(tab.id)

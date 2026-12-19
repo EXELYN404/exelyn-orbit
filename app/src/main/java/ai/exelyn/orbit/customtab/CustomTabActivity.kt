@@ -93,6 +93,7 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
 
     private val desktopMode = DesktopMode(SitePermissionDesktopChoices(this))
     private var desktopScript: ScriptHandler? = null
+    private var mobileViewportScript: ScriptHandler? = null
     private var darkScript: ScriptHandler? = null
     private var appliedDark: Boolean? = null
     private var webView: OrbitWebView? = null
@@ -243,8 +244,14 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         applyUserAgentMetadata(view, desktopMode.enabled)
         desktopScript?.remove()
         desktopScript = null
-        if (desktopMode.enabled && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            desktopScript = PageScriptGuard.add(view, loadJsAsset("desktop_mode.js"), setOf("*"))
+        mobileViewportScript?.remove()
+        mobileViewportScript = null
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            if (desktopMode.enabled) {
+                desktopScript = PageScriptGuard.add(view, loadJsAsset("desktop_mode.js"), setOf("*"))
+            } else {
+                mobileViewportScript = PageScriptGuard.add(view, loadJsAsset("mobile_viewport.js"), setOf("*"))
+            }
         }
     }
 
