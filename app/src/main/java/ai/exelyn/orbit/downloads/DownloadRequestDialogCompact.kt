@@ -58,7 +58,6 @@ internal fun CompactDownloadRequestContent(
     fileSizeText: String,
     canPlay: Boolean,
     onPlay: () -> Unit,
-    onPlayWithLucky: (() -> Unit)?,
     locationMode: String,
     onLocationModeSelected: (String) -> Unit,
     customUri: Uri?,
@@ -133,7 +132,6 @@ internal fun CompactDownloadRequestContent(
             }
             Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(fileSizeText, color = colors.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 2.dp))
-                if (onPlayWithLucky != null) DownloadLuckyButton(compact = true, onClick = onPlayWithLucky)
                 if (canPlay) DownloadPlayButton(compact = true, onClick = onPlay)
             }
         }

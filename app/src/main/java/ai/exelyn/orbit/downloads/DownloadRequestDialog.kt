@@ -64,7 +64,6 @@ import java.util.Calendar
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.unit.TextUnit
 import androidx.preference.PreferenceManager
-import ai.exelyn.orbit.lucky.luckyIcon
 import okhttp3.Request
 import ai.exelyn.orbit.util.get
 
@@ -112,7 +111,6 @@ fun DownloadRequestDialog(
     batchCount: Int = 0,
     largestFileBytes: Long = -1L,
     onPlay: ((filename: String) -> Unit)? = null,
-    onPlayWithLucky: ((filename: String) -> Unit)? = null,
     fragmentManager: FragmentManager,
     onLaunchFolderPicker: (onPicked: (Uri) -> Unit) -> Unit,
     onDismiss: () -> Unit,
@@ -258,11 +256,6 @@ fun DownloadRequestDialog(
     fun playVideo() {
         onPlay?.invoke(if (extension.isNotBlank()) "$filename.$extension" else filename)
     }
-    val canPlayWithLucky = canPlay && onPlayWithLucky != null
-    fun playWithLucky() {
-        onPlayWithLucky?.invoke(filename)
-    }
-
     fun toggleSchedule() {
         scheduleEnabled = !scheduleEnabled
         if (scheduleEnabled) {
@@ -319,7 +312,6 @@ fun DownloadRequestDialog(
                 filenameFocusRequester = filenameFocusRequester,
                 fileSizeText = fileSizeText,
                 canPlay = canPlay, onPlay = { playVideo() },
-                onPlayWithLucky = if (canPlayWithLucky) ({ playWithLucky() }) else null,
                 locationMode = locationMode, onLocationModeSelected = { selectLocationMode(it) },
                 customUri = customUri, onPickFolder = { pickCustomFolder() }, onSelectFolder = { customUri = it },
                 showStorageInfo = showStorageInfo, storageInfoText = storageInfoText,
@@ -387,7 +379,6 @@ fun DownloadRequestDialog(
                             }
                             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(fileSizeText, color = colors.secondaryText, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                                if (canPlayWithLucky) DownloadLuckyButton(compact = false, onClick = { playWithLucky() })
                                 if (canPlay) DownloadPlayButton(compact = false, onClick = { playVideo() })
                             }
                         }
@@ -609,19 +600,6 @@ internal fun DownloadPlayButton(compact: Boolean, onClick: () -> Unit) {
             fontWeight = FontWeight.Medium,
             fontSize = if (compact) 13.sp else TextUnit.Unspecified,
             modifier = Modifier.padding(start = 4.dp)
-        )
-    }
-}
-
-@Composable
-internal fun DownloadLuckyButton(compact: Boolean, onClick: () -> Unit) {
-    val colors = LocalOrbitColors.current
-    IconButton(onClick = onClick, modifier = Modifier.size(if (compact) 32.dp else 40.dp)) {
-        Icon(
-            luckyIcon(),
-            contentDescription = stringResource(R.string.lucky_play_with),
-            tint = colors.primary,
-            modifier = Modifier.size(if (compact) 18.dp else 22.dp)
         )
     }
 }

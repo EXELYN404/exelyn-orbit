@@ -27,7 +27,6 @@ import ai.exelyn.orbit.ui.theme.OrbitComposeTheme
 import ai.exelyn.orbit.downloads.DownloadFileHelper
 import ai.exelyn.orbit.downloads.mega.MegaLink
 import ai.exelyn.orbit.downloads.sendToExternalDownloadManager
-import ai.exelyn.orbit.lucky.LuckyHandoff
 import java.io.File
 import ai.exelyn.orbit.util.get
 import ai.exelyn.orbit.downloads.DownloadManagerAppIds
@@ -109,7 +108,6 @@ internal fun <T> T.mountLinkDownloadDialog(
         initialSpeedLimitAmount = prefs[DownloadSettingsKeys.SPEED_LIMIT_AMOUNT],
         initialSpeedLimitUnit = prefs[DownloadSettingsKeys.SPEED_LIMIT_UNIT],
         onPlay = { name -> VideoPreviewActivity.startDirect(this, url, name, userAgent, referer, cookies) },
-        onPlayWithLucky = { name -> LuckyHandoff.playStream(this, url, name, userAgent, referer, cookies) },
         onSubmit = onSubmit
     )
 }
@@ -204,7 +202,6 @@ internal fun <T> T.mountDownloadRequestDialog(
     batchCount: Int = 0,
     largestFileBytes: Long = -1L,
     onPlay: ((filename: String) -> Unit)? = null,
-    onPlayWithLucky: ((filename: String) -> Unit)? = null,
     onSubmit: (DownloadRequestSubmission, dismiss: () -> Unit, onRename: () -> Unit) -> Unit
 ) where T : OrbitActivity, T : DownloadFolderPickerHost {
     val prefs = PreferenceManager.getDefaultSharedPreferences(this)
@@ -239,7 +236,6 @@ internal fun <T> T.mountDownloadRequestDialog(
                 batchCount = batchCount,
                 largestFileBytes = largestFileBytes,
                 onPlay = onPlay,
-                onPlayWithLucky = onPlayWithLucky,
                 fragmentManager = supportFragmentManager,
                 onLaunchFolderPicker = { onPicked ->
                     pickDownloadFolder { uri ->

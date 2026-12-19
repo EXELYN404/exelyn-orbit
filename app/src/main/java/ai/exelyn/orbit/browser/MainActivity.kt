@@ -914,7 +914,6 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
     fun onLinkCopyAddress(url: String) { handleLinkCopyAddress(url) }
     fun onLinkCopyText(url: String, text: String) { handleLinkCopyText(text) }
     fun onLinkShare(url: String) { handleLinkShare(url) }
-    fun onLinkPlayWithLucky(url: String, title: String) { handleLinkPlayWithLucky(url, title) }
 
     fun onPreviewOpenInNewTab(url: String) { handleLinkOpenInNewTab(url) }
 

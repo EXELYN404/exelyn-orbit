@@ -44,7 +44,6 @@ import kotlinx.coroutines.withContext
 import android.app.Activity
 import android.content.Context
 import android.webkit.WebSettings
-import ai.exelyn.orbit.lucky.LuckyHandoff
 import ai.exelyn.orbit.profiles.ActiveProfile
 import ai.exelyn.orbit.settings.SettingsActivity
 import ai.exelyn.orbit.ui.listscreen.ConfirmDialogConfig
@@ -249,7 +248,6 @@ open class DownloadsActivity :OrbitActivity(), OverlayHostActivity, SnackbarHost
                             onCopyFilename = { item -> copyFileName(item) },
                             onCopyPath = { item -> copyFilePath(item) },
                             onProperties = { item -> uiState.propertiesItem = item },
-                            onPlayWithLucky = { item -> playWithLucky(item) }
                         ),
                         onAddClick = { uiState.manualDownloadDialogOpen = true },
                         onPasteClick = { downloadFromClipboard() },
@@ -517,17 +515,6 @@ open class DownloadsActivity :OrbitActivity(), OverlayHostActivity, SnackbarHost
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             })
         } catch (_: Exception) {}
-    }
-
-    private fun playWithLucky(item: DownloadItem) {
-        val ext = item.filename.substringAfterLast('.').lowercase()
-        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
-        val uri = when {
-            item.file != null -> runCatching { FileProvider.getUriForFile(this, "$packageName.fileprovider", item.file) }.getOrNull()
-            item.contentUri != null -> Uri.parse(item.contentUri)
-            else -> null
-        } ?: return
-        LuckyHandoff.playFile(this, uri, item.filename.substringBeforeLast('.'), mime)
     }
 
     private fun openBrowserForRefreshLink(item: DownloadItem) {

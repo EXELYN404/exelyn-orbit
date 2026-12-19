@@ -1,4 +1,4 @@
-//! JNI bridge between `com.jhaiian.clint.quiver.engine.QuiverGuardNative` (Kotlin) and the
+//! JNI bridge between `ai.exelyn.orbit.quiver.engine.QuiverGuardNative` (Kotlin) and the
 //! `adblock` crate (adblock-rust). Every exported function is `catch_unwind`-wrapped: a panic
 //! here must never unwind across the FFI boundary into the JVM, which would abort the whole app.
 //!
@@ -73,7 +73,7 @@ fn guard<T>(on_panic: T, body: impl FnOnce() -> T) -> T {
 // ---------------------------------------------------------------------------------------------
 
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeNewFilterSetBuilder(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeNewFilterSetBuilder(
     _env: JNIEnv,
     _class: JClass,
 ) -> jlong {
@@ -92,7 +92,7 @@ struct AddListStats {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeAddFilterListRules(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeAddFilterListRules(
     mut env: JNIEnv,
     _class: JClass,
     builder_handle: jlong,
@@ -155,7 +155,7 @@ pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_na
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeDestroyFilterSetBuilder(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeDestroyFilterSetBuilder(
     _env: JNIEnv,
     _class: JClass,
     builder_handle: jlong,
@@ -180,7 +180,7 @@ struct FinalizeResult {
 /// engine, and writes it to `output_path`. Does NOT load it as the active engine - call
 /// `nativeLoadEngine` afterwards for that.
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeFinalizeEngine(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeFinalizeEngine(
     mut env: JNIEnv,
     _class: JClass,
     builder_handle: jlong,
@@ -241,7 +241,7 @@ pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_na
 /// adblock-rust and `QuiverGuardEngine.PreloadResult` on the Kotlin side, which mirrors this
 /// mapping 1:1.
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeLoadEngine(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeLoadEngine(
     mut env: JNIEnv,
     _class: JClass,
     path: JString,
@@ -274,7 +274,7 @@ pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_na
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeDestroyEngine(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeDestroyEngine(
     _env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -302,7 +302,7 @@ struct NetworkCheckResult {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeCheckNetworkRequest(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeCheckNetworkRequest(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -358,7 +358,7 @@ struct CosmeticResourcesResult {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeUrlCosmeticResources(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeUrlCosmeticResources(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -386,7 +386,7 @@ pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_na
 }
 
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeScriptletScript(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeScriptletScript(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -413,7 +413,7 @@ pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_na
 // (QuiverGuardWebIntegration.ensureBridgeInstalled) since this can't be precomputed the way
 // the rest of the cosmetic script is.
 #[no_mangle]
-pub extern "system" fn Java_com_jhaiian_clint_quiver_engine_QuiverGuardNative_nativeHiddenClassIdSelectors(
+pub extern "system" fn Java_ai_exelyn_orbit_quiver_engine_QuiverGuardNative_nativeHiddenClassIdSelectors(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,

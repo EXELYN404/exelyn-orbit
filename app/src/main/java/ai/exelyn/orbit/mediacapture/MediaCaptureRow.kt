@@ -52,7 +52,6 @@ import ai.exelyn.orbit.util.formatFileSize
 import ai.exelyn.orbit.util.ignoreErrors
 import java.util.Locale
 import android.content.Context
-import ai.exelyn.orbit.lucky.luckyIcon
 import ai.exelyn.orbit.util.get
 import ai.exelyn.orbit.util.set
 
@@ -222,7 +221,6 @@ internal fun MediaCaptureRow(
     onToggleSelect: () -> Unit = {},
     onLongClick: () -> Unit = {},
     onPreview: (() -> Unit)? = null,
-    onPlayWithLucky: (() -> Unit)? = null,
     onDownload: (Long?, String?) -> Unit
 ) {
     val colors = LocalOrbitColors.current
@@ -348,12 +346,6 @@ internal fun MediaCaptureRow(
                     ListMenuItem(Icons.Filled.PlayCircle, stringResource(R.string.media_capture_menu_play), checked = false) {
                         menuExpanded = false
                         onPreview()
-                    }
-                }
-                if (onPlayWithLucky != null) {
-                    ListMenuItem(luckyIcon(), stringResource(R.string.lucky_play_with), checked = false) {
-                        menuExpanded = false
-                        onPlayWithLucky()
                     }
                 }
                 ListMenuItem(Icons.Filled.Download, stringResource(R.string.media_capture_download), checked = false) {

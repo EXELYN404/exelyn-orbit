@@ -1,9 +1,9 @@
 # Attribution
 
-Exelyn Orbit is a modified fork of the GPLv3 Android browser published at
-[github.com/jhaiian/ClintBrowser](https://github.com/jhaiian/ClintBrowser).
-The upstream source, authors, and contributors are credited here. Exelyn Orbit
-is presented by EXELYN and is not affiliated with the upstream maintainer.
+Exelyn Orbit is a modified fork of an upstream GPLv3 Android browser. Copyright
+and license notices for the upstream source remain with the original authors
+and are preserved in the source history and the GPLv3 license. Exelyn Orbit is
+presented by EXELYN and is not affiliated with the upstream maintainer.
 
 
 This document lists all third-party libraries, icons, assets, and acknowledgments used in Exelyn Orbit.
