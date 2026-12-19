@@ -241,8 +241,9 @@ private fun PreviewWebView(
                     if (request.isPage && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         PageScriptGuard.add(wv, activity.loadJsAsset("link_touch_tracker.js"), setOf("*"))
                     }
-                    if (request.isDesktop && request.isPage && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-                        PageScriptGuard.add(wv, activity.loadJsAsset("desktop_mode.js"), setOf("*"))
+                    if (request.isPage && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                        val script = if (request.isDesktop) "desktop_mode.js" else "mobile_viewport.js"
+                        PageScriptGuard.add(wv, activity.loadJsAsset(script), setOf("*"))
                     }
                     if (disableAutoplay && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         PageScriptGuard.add(wv, activity.loadJsAsset("disable_autoplay.js"), setOf("*"))

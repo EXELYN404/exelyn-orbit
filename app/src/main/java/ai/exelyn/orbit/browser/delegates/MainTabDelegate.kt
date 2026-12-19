@@ -354,6 +354,7 @@ internal fun MainActivity.openRefreshLinkTab(url: String) {
 }
 
 private fun MainActivity.bindTab(tab: BrowserTab) {
+    addMobileViewportScript(tab)
     addDarkModeScript(tab)
     addAutoplayScript(tab)
     addSaveDataScript(tab)

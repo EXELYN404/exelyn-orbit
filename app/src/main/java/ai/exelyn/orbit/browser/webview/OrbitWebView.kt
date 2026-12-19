@@ -240,12 +240,51 @@ class OrbitWebView(context: Context) : WebView(context) {
         super.destroy()
     }
 
+    private var pendingLoad: Pair<String, Map<String, String>?>? = null
+    private var pendingLayoutListener: View.OnLayoutChangeListener? = null
+
     override fun loadUrl(url: String) {
-        super.loadUrl(upgradeForHttpsOnly(url))
+        loadWhenReady(url, null)
     }
 
     override fun loadUrl(url: String, additionalHttpHeaders: Map<String, String>) {
-        super.loadUrl(upgradeForHttpsOnly(url), additionalHttpHeaders)
+        loadWhenReady(url, additionalHttpHeaders)
+    }
+
+    // Loading before the first layout gives the page a stale wide viewport. Defer attached
+    // tabs until they have a real size; background tabs still load immediately.
+    private fun loadWhenReady(url: String, headers: Map<String, String>?) {
+        if (!isAttachedToWindow || (width > 0 && height > 0)) {
+            pendingLoad = null
+            clearPendingLayoutListener()
+            loadNow(url, headers)
+            return
+        }
+        pendingLoad = url to headers
+        if (pendingLayoutListener != null) return
+        val listener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (width > 0 && height > 0) {
+                val pending = pendingLoad ?: return@OnLayoutChangeListener
+                pendingLoad = null
+                clearPendingLayoutListener()
+                loadNow(pending.first, pending.second)
+            }
+        }
+        pendingLayoutListener = listener
+        addOnLayoutChangeListener(listener)
+    }
+
+    private fun clearPendingLayoutListener() {
+        pendingLayoutListener?.let { removeOnLayoutChangeListener(it) }
+        pendingLayoutListener = null
+    }
+
+    private fun loadNow(url: String, headers: Map<String, String>?) {
+        if (headers != null) {
+            super.loadUrl(upgradeForHttpsOnly(url), headers)
+        } else {
+            super.loadUrl(upgradeForHttpsOnly(url))
+        }
     }
 
     private fun upgradeForHttpsOnly(url: String): String =
