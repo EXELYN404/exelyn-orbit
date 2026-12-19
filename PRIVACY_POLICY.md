@@ -112,18 +112,6 @@ Exelyn Orbit's video player shows its own controls over videos on websites.
 
 ---
 
-## Play with Lucky
-
-Lucky is a separate video player app from the same developer. Exelyn Orbit can send a video to it when you tap Play with Lucky.
-
-- **Nothing is sent until you tap.** Exelyn Orbit only passes a video to Lucky when you choose Play with Lucky from Media Capture or its video preview, the download dialog, a finished download, or a video link's menu.
-- **What Lucky receives.** Exelyn Orbit passes Lucky the video's link, the page title, your browser's User-Agent, the Referer, the website's cookies, the request headers, and your position in the video, so Lucky can play it the way the page did. Cookies can give full access to your account on that website, so only send videos you're okay sharing with Lucky.
-- **After that, it's Lucky's job.** What Lucky does with this information is covered by Lucky's own privacy policy, not this one. Lucky is free and open source.
-- **Checking if Lucky is installed.** Exelyn Orbit looks on your device for the Lucky app to decide whether to show the install prompt. Nothing about it is sent anywhere.
-- **Getting Lucky.** The Get Lucky and Update Lucky buttons open Lucky's releases page on GitHub in your browser. Your IP address is visible to GitHub for that request, the same as visiting any website.
-
----
-
 ## Custom Tabs
 
 Other apps can ask Exelyn Orbit to open a link inside the app you're using, through Android's Custom Tabs.
@@ -488,7 +476,7 @@ Exelyn Orbit does not knowingly collect any personal information from anyone, in
 
 Exelyn Orbit does not include analytics, advertising, or tracking SDKs.
 
-However, the search engine or services you choose (such as DuckDuckGo, Brave Search, Ecosia, Google, or a custom one you configure) may collect data according to their own privacy policies. Exelyn Orbit has no control over those services. Additionally, the search suggestions feature uses DuckDuckGo's or Google's public suggestion API, or a custom one you configure, depending on which provider you've selected, and the favicon fallback feature uses DuckDuckGo's public API, while high-resolution icons may also use Google's favicon service, as described above. Any user scripts you install can also communicate with third party services on their own, as described in the User Scripts section above. If you set a custom homepage, that website is also a third party and is subject to its own privacy policy. Page Translation downloads its language and engine files from Mozilla, as described in the Page Translation section above, and those requests are subject to Mozilla's privacy policy. MEGA downloads contact MEGA's servers, as described in the MEGA Downloads section above. If you tap Play with Lucky, the Lucky app receives the video's link, cookies, and headers, as described in the Play with Lucky section above, and it has its own privacy policy. If you choose a third-party download manager, it receives the link, cookies, User-Agent, and Referer for each download you send it, as described in the Downloads section above, and that app has its own privacy policy. Apps that open links in Exelyn Orbit through Custom Tabs know which link they sent. On YouTube pages, Media Capture can pass the page link to the YTDLnis app, which has its own privacy policy.
+However, the search engine or services you choose (such as DuckDuckGo, Brave Search, Ecosia, Google, or a custom one you configure) may collect data according to their own privacy policies. Exelyn Orbit has no control over those services. Additionally, the search suggestions feature uses DuckDuckGo's or Google's public suggestion API, or a custom one you configure, depending on which provider you've selected, and the favicon fallback feature uses DuckDuckGo's public API, while high-resolution icons may also use Google's favicon service, as described above. Any user scripts you install can also communicate with third party services on their own, as described in the User Scripts section above. If you set a custom homepage, that website is also a third party and is subject to its own privacy policy. Page Translation downloads its language and engine files from Mozilla, as described in the Page Translation section above, and those requests are subject to Mozilla's privacy policy. MEGA downloads contact MEGA's servers, as described in the MEGA Downloads section above. If you choose a third-party download manager, it receives the link, cookies, User-Agent, and Referer for each download you send it, as described in the Downloads section above, and that app has its own privacy policy. Apps that open links in Exelyn Orbit through Custom Tabs know which link they sent. On YouTube pages, Media Capture can pass the page link to the YTDLnis app, which has its own privacy policy.
 
 ---
 
@@ -501,10 +489,10 @@ Any updates to this privacy policy will be reflected in this document on the Git
 ## Open Source
 
 Exelyn Orbit is fully open source. You can review the source code to verify how the app works at:
-https://github.com/EXELYN404/ExelynExelyn Orbit
+https://github.com/EXELYN404/exelyn-orbit
 
 ---
 
 ## Contact
 
-If you have questions about this privacy policy, you can reach the developer at `jhaiian@proton.me` or through the community Discord at https://discord.gg/4kUe4yPQ32
+If you have questions about this privacy policy, open an issue at https://github.com/EXELYN404/exelyn-orbit/issues.

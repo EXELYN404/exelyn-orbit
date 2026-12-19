@@ -25,8 +25,6 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <queries>
-        <package android:name="com.jhaiian.lucky" />
-        <package android:name="com.jhaiian.lucky.debug" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
@@ -285,13 +283,6 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
             android:windowSoftInputMode="stateHidden|adjustResize" />
-
-        <activity
-            android:name=".lucky.LuckyPromptActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation"
-            android:theme="@style/Theme.Orbit.Translucent" />
 
         <activity
             android:name=".mediacapture.VideoPreviewActivity"

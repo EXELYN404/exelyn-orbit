@@ -2,7 +2,7 @@
 
 Contributions, bug reports, and feature requests are welcome.
 
-1. [Open an issue](https://github.com/EXELYN404/ExelynExelyn Orbit/issues) to report a bug or suggest a feature
+1. [Open an issue](https://github.com/EXELYN404/exelyn-orbit/issues) to report a bug or suggest a feature
 2. Fork the repo and create a branch for your change
 3. Submit a pull request with a clear description
 
@@ -66,8 +66,8 @@ Thank you for helping make the app available in more languages!
 ### Steps
 
 ```bash
-git clone https://github.com/EXELYN404/ExelynExelyn Orbit.git
-cd ExelynExelyn Orbit
+git clone https://github.com/EXELYN404/exelyn-orbit.git
+cd exelyn-orbit
 ```
 
 Create a `local.properties` file in the root with your SDK path:

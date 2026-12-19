@@ -44,7 +44,7 @@ A copy of the license is available at [gnu.org/licenses/gpl-3.0.html](https://ww
 
 The name **"Exelyn Orbit"**, the word "Exelyn Orbit", the logo, icons, screenshots, and all related branding assets are **trademarks and proprietary assets** of the developer. They are **not** covered by the GPL.
 
-You may **not** use, copy, modify, or redistribute these assets without explicit written permission. For example, you cannot create a modified version of Exelyn Orbit and still call it "Exelyn Orbit" or use the original logo. Contact `jhaiian@proton.me` for permission.
+You may **not** use, copy, modify, or redistribute these assets without explicit written permission. For example, you cannot create a modified version of Exelyn Orbit and still call it "Exelyn Orbit" or use the original logo. Contact `the project issue tracker at https://github.com/EXELYN404/exelyn-orbit/issues` for permission.
 
 ## 5. Privacy: No Data Collection
 
@@ -93,12 +93,6 @@ Exelyn Orbit can download files and folders from MEGA links. MEGA is a separate 
 Exelyn Orbit can hand downloads to another download manager app you choose, including any app you pick with Custom app. When you do, Exelyn Orbit passes that app the link along with the website's cookies, your browser's User-Agent, and the Referer, so downloads that need your login keep working. Cookies can give whoever has them full access to your account on that website.
 
 These apps are made by third parties. The developer doesn't make, review, or control them, and isn't responsible for what they do with that information or for downloads that fail in them. Only choose a download manager you trust.
-
-## 12. Play with Lucky
-
-Exelyn Orbit can send a video to Lucky, a separate video player app from the same developer. When you tap Play with Lucky, Exelyn Orbit passes Lucky the video's link, the page title, your browser's User-Agent, the Referer, the website's cookies, the request headers, and your position in the video, so videos that need your login keep working. Cookies can give whoever has them full access to your account on that website.
-
-Lucky is its own app with its own privacy policy and terms. Videos may not play in it, for example when a website blocks it or when your version of Lucky is too old. Only send it videos you're okay sharing.
 
 ## 13. Parental Controls
 
@@ -168,11 +162,10 @@ These Terms may be updated occasionally. Changes will be posted on the GitHub re
 
 ## 21. Governing Law
 
-These Terms are governed by the laws of the Philippines. If you live elsewhere, your local consumer rights may also apply.
+These Terms are governed by applicable law. Nothing in these Terms limits consumer rights that you have under the law of your country.
 
 ## 22. Contact
 
-For questions or permission requests:
+For questions or permission requests, open an issue at:
 
-- Email: `jhaiian@proton.me`
-- Discord: [discord.gg/4kUe4yPQ32](https://discord.gg/4kUe4yPQ32)
+https://github.com/EXELYN404/exelyn-orbit/issues

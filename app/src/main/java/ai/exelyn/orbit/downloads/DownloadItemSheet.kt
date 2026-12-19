@@ -58,7 +58,6 @@ import ai.exelyn.orbit.ui.rememberSheetFlingConnection
 import ai.exelyn.orbit.ui.theme.LocalOrbitColors
 import ai.exelyn.orbit.util.formatRelativeTimestamp
 import androidx.compose.ui.platform.LocalContext
-import ai.exelyn.orbit.lucky.luckyIcon
 import ai.exelyn.orbit.ui.OrbitDialogStatusBarEffect
 
 private class SheetAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
@@ -214,16 +213,6 @@ internal fun DownloadItemSheet(
                         }
                         PillButton(stringResource(R.string.download_menu_open_folder), Icons.Filled.FolderOpen, filled = false, onClick = dismissThen { itemActions.onOpenFolder(item) }, modifier = Modifier.weight(1f))
                     }
-                }
-
-                if (isComplete && kind == DownloadFileKind.VIDEO) {
-                    PillButton(
-                        stringResource(R.string.lucky_play_with),
-                        luckyIcon(),
-                        filled = false,
-                        onClick = dismissThen { itemActions.onPlayWithLucky(item) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
 
                 actions.chunked(4).forEach { row ->

@@ -44,7 +44,6 @@ import kotlinx.coroutines.withContext
 import android.webkit.WebSettings
 import ai.exelyn.orbit.browser.webview.TabMediaControl
 import ai.exelyn.orbit.downloads.resolveDownloadConflict
-import ai.exelyn.orbit.lucky.LuckyHandoff
 import ai.exelyn.orbit.profiles.WebProfiles
 import ai.exelyn.orbit.util.get
 import ai.exelyn.orbit.util.copyToClipboard
@@ -78,10 +77,6 @@ internal fun MainActivity.mountMediaCaptureDialog() {
                     downloadMediaCaptureSelection(entries, allItems, pageUrl, pageTitle)
                 },
                 isYouTube = isYouTube,
-                onPlayWithLucky = { media, audio ->
-                    tabManager.activeTab?.webView?.evaluateJavascript(TabMediaControl.PAUSE_SCRIPT, null)
-                    LuckyHandoff.playMedia(this, media, audio, pageTitle)
-                },
                 onGetYtdlnis = {
                     overlayContent = null
                     handleLinkOpenInNewTab(YTDLNIS_DOWNLOAD_URL)

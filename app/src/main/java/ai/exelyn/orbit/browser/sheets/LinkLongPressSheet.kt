@@ -57,8 +57,6 @@ import ai.exelyn.orbit.ui.rememberSheetFlingConnection
 import ai.exelyn.orbit.ui.theme.LocalOrbitColors
 import android.content.res.Configuration
 import androidx.compose.material.icons.Icons
-import ai.exelyn.orbit.lucky.LuckyHandoff
-import ai.exelyn.orbit.lucky.luckyIcon
 import ai.exelyn.orbit.ui.OrbitDialogStatusBarEffect
 import ai.exelyn.orbit.ui.theme.OrbitColors
 
@@ -84,7 +82,6 @@ internal fun LinkLongPressSheet(request: LinkLongPressRequest, activity: MainAct
     }
 
     val hasLinkText = request.linkText.isNotEmpty() && request.linkText != request.url
-    val isVideoLink = remember(request.url) { LuckyHandoff.isVideoLink(request.url) }
     val incognito = remember { activity.isIncognitoActive() }
     val groupsEnabled = remember { activity.isTabGroupsEnabled() }
     val listState = rememberLazyListState()
@@ -157,11 +154,6 @@ internal fun LinkLongPressSheet(request: LinkLongPressRequest, activity: MainAct
             }
             LongPressActionRow(Icons.Filled.Share, stringResource(R.string.link_share)) {
                 dismissAnd { activity.onLinkShare(request.url) }
-            }
-            if (isVideoLink) {
-                LongPressActionRow(luckyIcon(), stringResource(R.string.lucky_play_with)) {
-                    dismissAnd { activity.onLinkPlayWithLucky(request.url, request.linkText) }
-                }
             }
             if (request.imageUrl.isNotEmpty()) {
                 LongPressSheetDivider()

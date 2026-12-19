@@ -2,7 +2,7 @@
 name = "quiverguard-jni"
 version = "0.1.0"
 edition = "2021"
-description = "JNI bridge exposing the adblock-rust Engine to the ClintBrowser Quiver Guard feature"
+description = "JNI bridge exposing the adblock-rust Engine to the Exelyn Orbit Quiver Guard feature"
 publish = false
 
 [lib]

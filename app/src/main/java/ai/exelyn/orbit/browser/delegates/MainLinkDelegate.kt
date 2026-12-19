@@ -10,7 +10,6 @@ import android.webkit.WebView
 import ai.exelyn.orbit.R
 import android.webkit.JavascriptInterface
 import ai.exelyn.orbit.browser.home.isOrbitHomeUrl
-import ai.exelyn.orbit.lucky.LuckyHandoff
 import ai.exelyn.orbit.profiles.WebProfiles
 import ai.exelyn.orbit.tabs.TabGroupColor
 import ai.exelyn.orbit.tabs.suggestGroupName
@@ -221,15 +220,6 @@ internal fun MainActivity.copyCurrentPageLink(fallback: String) {
 
 internal fun MainActivity.handleLinkCopyText(text: String) {
     copyToClipboard(getString(R.string.link_copy_text), text, getString(R.string.link_text_copied))
-}
-
-internal fun MainActivity.handleLinkPlayWithLucky(url: String, title: String) {
-    val webView = tabManager.activeTab?.webView
-    val userAgent = webView?.settings?.userAgentString ?: buildUserAgent()
-    val referer = webView?.url ?: ""
-    val name = title.takeIf { it.isNotBlank() && it != url }
-    val cookies = WebProfiles.cookieFor(activeProfileId(), url)
-    LuckyHandoff.playStream(this, url, name, userAgent, referer, cookies)
 }
 
 internal fun MainActivity.handleLinkShare(url: String) {
