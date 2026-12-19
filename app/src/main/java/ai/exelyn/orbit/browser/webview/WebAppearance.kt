@@ -82,6 +82,12 @@ object WebAppearance {
         (webView.context as? WebContentContext)?.update(webView, dark)
     }
 
+    fun applyViewportMode(settings: WebSettings, desktop: Boolean) {
+        // A wide viewport is a desktop-only layout choice; mobile must keep the device width.
+        settings.useWideViewPort = desktop
+        settings.loadWithOverviewMode = desktop
+    }
+
     @Suppress("DEPRECATION")
     private fun applyDarkening(settings: WebSettings, algorithmic: Boolean, forceDark: Boolean, preferWebTheme: Boolean) {
         when {

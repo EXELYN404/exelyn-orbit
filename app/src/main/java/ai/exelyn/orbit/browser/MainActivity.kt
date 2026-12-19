@@ -49,6 +49,7 @@ import ai.exelyn.orbit.ui.OverlayHostActivity
 import ai.exelyn.orbit.ui.SnackbarHostActivity
 import ai.exelyn.orbit.ui.SystemBars
 import ai.exelyn.orbit.ui.showOrbitSnackbar
+import ai.exelyn.orbit.ui.theme.AppearancePrefs
 import ai.exelyn.orbit.ui.theme.OrbitComposeTheme
 import ai.exelyn.orbit.update.UpdateChecker
 import androidx.webkit.ScriptHandler
@@ -150,6 +151,7 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
     internal lateinit var prefs: SharedPreferences
     internal val tabManager = TabManager()
     internal val desktopScriptHandlers = mutableMapOf<String, ScriptHandler>()
+    internal val darkModeScriptHandlers = mutableMapOf<String, ScriptHandler>()
     internal val autoplayScriptHandlers = mutableMapOf<String, ScriptHandler>()
     internal val saveDataScriptHandlers = mutableMapOf<String, ScriptHandler>()
     internal val doNotTrackScriptHandlers = mutableMapOf<String, ScriptHandler>()
@@ -264,6 +266,7 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
             "do_not_track", PrivacyPrefs.GLOBAL_PRIVACY_CONTROL,
             PrivacyPrefs.WEBRTC_PROTECTION -> applyDoNotTrackSettings()
             OrbitAutofill.PREF_AUTOFILL_ENABLED -> applyAutofillSettings()
+            AppearancePrefs.THEME.key, WebAppearance.PREF_FOLLOW_APP_THEME -> applyWebThemePreferenceChange()
             "custom_user_agent" -> applyUserAgent()
             "quiver_guard_enabled" -> onQuiverGuardEnabled(prefs.getBoolean("quiver_guard_enabled", false))
             MediaCapturePrefs.ENABLED.key -> updateMediaCaptureEnabledState()
@@ -491,7 +494,7 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         BrowserHosts.bringToFront(this)
         refreshActiveShortcut()
         installServiceWorkerMediaCapture()
-        tabManager.activeTab?.let { applyWebTheme(it) }
+        applyWebThemeToAllTabs()
         applyWebAccessibilityToAllTabs()
         OrbitDownloadManager.resumeTimeoutPaused(this)
         refreshBackgroundPlaybackVisibility()

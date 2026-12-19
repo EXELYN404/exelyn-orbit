@@ -91,6 +91,7 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
 
     private val desktopMode = DesktopMode(SitePermissionDesktopChoices(this))
     private var desktopScript: ScriptHandler? = null
+    private var darkScript: ScriptHandler? = null
     private var webView: OrbitWebView? = null
     private var pageTitle by mutableStateOf("")
     private var pageUrl by mutableStateOf("")
@@ -134,11 +135,11 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
             setSupportZoom(true)
             builtInZoomControls = true
             displayZoomControls = false
-            loadWithOverviewMode = true
-            useWideViewPort = true
         }
+        WebAppearance.applyDarkMode(view.settings, prefs)
         desktopMode.settleFor(startUrl, false)
         applyDesktopMode(view)
+        applyDarkMode(view)
         bindDownloads(view)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             PageScriptGuard.add(view, loadJsAsset("blob_url_keeper.js"), setOf("*"))
@@ -152,6 +153,12 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         view.webViewClient = OrbitWebViewClient(
             prefs = prefs,
             onPageStartedCallback = { url -> onPageStarted(view, url) },
+            onPageFinishedCallback = {
+                val follow = WebAppearance.followsAppTheme(prefs)
+                if (WebAppearance.darkensPages(prefs, follow) && !WebAppearance.hasNativeDarkening()) {
+                    view.evaluateJavascript(loadJsAsset("dark_mode.js"), null)
+                }
+            },
             onTabUrlUpdatedCallback = { _, url -> pageUrl = url },
             getDesktopHeaders = { if (desktopMode.enabled) desktopClientHints() else null },
             getTabId = { "custom_tab" }
@@ -230,11 +237,22 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
 
     private fun applyDesktopMode(view: OrbitWebView) {
         view.settings.userAgentString = userAgentFor(desktopMode.enabled)
+        WebAppearance.applyViewportMode(view.settings, desktopMode.enabled)
         applyUserAgentMetadata(view, desktopMode.enabled)
         desktopScript?.remove()
         desktopScript = null
         if (desktopMode.enabled && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             desktopScript = PageScriptGuard.add(view, loadJsAsset("desktop_mode.js"), setOf("*"))
+        }
+    }
+
+    private fun applyDarkMode(view: OrbitWebView) {
+        darkScript?.remove()
+        darkScript = null
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        if (!WebAppearance.darkensPages(prefs, WebAppearance.followsAppTheme(prefs))) return
+        if (!WebAppearance.hasNativeDarkening() && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            darkScript = PageScriptGuard.add(view, loadJsAsset("dark_mode.js"), setOf("*"))
         }
     }
 

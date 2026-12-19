@@ -1,0 +1,74 @@
+name: Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.3'
+
+      - name: Build release APK
+        run: >
+          gradle :app:assembleGithubRelease
+          -PonlyAbi=arm64-v8a
+          -PskipMinify
+          --no-daemon --stacktrace
+
+      - name: Sign release APK
+        run: |
+          set -e
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          UNSIGNED=app/build/outputs/apk/github/release/app-github-arm64-v8a-release-unsigned.apk
+          keytool -genkeypair -v \
+            -keystore orbit-test.jks \
+            -storepass orbit-test-pass \
+            -keypass orbit-test-pass \
+            -alias orbit \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Exelyn Orbit Test, O=Exelyn, C=ID"
+          "$BUILD_TOOLS/zipalign" -f 4 "$UNSIGNED" app-release-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks orbit-test.jks \
+            --ks-pass pass:orbit-test-pass \
+            --key-pass pass:orbit-test-pass \
+            --out app-release-signed.apk \
+            app-release-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs app-release-signed.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exelyn-orbit-release-arm64
+          path: app-release-signed.apk
+          if-no-files-found: error
+
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: orbit-v1.0.0-${{ github.run_number }}
+          name: Exelyn Orbit build ${{ github.run_number }}
+          body: |
+            Exelyn Orbit release build.
+            arm64-v8a, signed with a test key for installation.
+          files: app-release-signed.apk
+          prerelease: true
+          make_latest: true

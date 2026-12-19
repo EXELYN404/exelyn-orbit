@@ -29,7 +29,8 @@ internal class SitePermissionDesktopChoices(private val context: Context) : Desk
         ) == DesktopModeActivity.VALUE_SAVE_STATE
 
     override fun isSaved(host: String): Boolean =
-        SitePermissionManager.getState(context, host, SitePermissionDatabase.TYPE_DESKTOP_MODE) != null
+        SitePermissionManager.getState(context, host, SitePermissionDatabase.TYPE_DESKTOP_MODE) ==
+            SitePermissionDatabase.STATE_ALLOW
 
     override fun save(host: String) =
         SitePermissionManager.setState(context, host, SitePermissionDatabase.TYPE_DESKTOP_MODE, SitePermissionDatabase.STATE_ALLOW)
