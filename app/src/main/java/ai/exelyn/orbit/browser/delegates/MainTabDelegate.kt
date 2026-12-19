@@ -351,6 +351,7 @@ internal fun MainActivity.openRefreshLinkTab(url: String) {
 
 private fun MainActivity.bindTab(tab: BrowserTab) {
     if (desktopMode.enabled) addDesktopScript(tab)
+    addDarkModeScript(tab)
     addAutoplayScript(tab)
     addSaveDataScript(tab)
     addDoNotTrackScript(tab)

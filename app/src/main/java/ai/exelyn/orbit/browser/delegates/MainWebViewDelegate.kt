@@ -63,8 +63,7 @@ internal fun MainActivity.createWebView(isIncognito: Boolean, profileId: String 
     settings.setSupportMultipleWindows(true)
     settings.builtInZoomControls = true
     settings.displayZoomControls = false
-    settings.loadWithOverviewMode = true
-    settings.useWideViewPort = true
+    WebAppearance.applyViewportMode(settings, desktopMode.enabled)
     settings.mediaPlaybackRequiresUserGesture = DataSaverMode.isActive(prefs, DataSaverMode.DISABLE_AUTOPLAY)
     settings.allowFileAccess = false
     settings.allowContentAccess = false
@@ -318,9 +317,7 @@ internal fun MainActivity.applyWebAccessibilityToAllTabs() {
 
 internal fun MainActivity.applyWebDarkModeToAllTabs() {
     applyWebThemeToAllTabs()
-    if (!WebAppearance.hasNativeDarkening()) {
-        tabManager.activeTab?.webView?.reload()
-    }
+    tabManager.tabs.forEach { it.webView.reload() }
 }
 
 internal fun MainActivity.addAutoplayScript(tab: BrowserTab) {
@@ -422,10 +419,28 @@ internal fun MainActivity.removeDesktopScript(tab: BrowserTab) {
     desktopScriptHandlers.remove(tab.id)?.remove()
 }
 
+internal fun MainActivity.addDarkModeScript(tab: BrowserTab) {
+    val follow = resolveWebThemeFollow(tab.pendingUrl ?: tab.webView.url ?: tab.url, tab.isIncognito)
+    syncDarkModeScript(tab, WebAppearance.darkensPages(prefs, follow))
+}
+
+internal fun MainActivity.syncDarkModeScript(tab: BrowserTab, dark: Boolean) {
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+    removeDarkModeScript(tab)
+    // Native darkening already transforms the page; the invert fallback would double-invert it.
+    if (!dark || WebAppearance.hasNativeDarkening()) return
+    darkModeScriptHandlers[tab.id] = PageScriptGuard.add(tab.webView, loadJsAsset("dark_mode.js"), setOf("*"))
+}
+
+internal fun MainActivity.removeDarkModeScript(tab: BrowserTab) {
+    darkModeScriptHandlers.remove(tab.id)?.remove()
+}
+
 internal fun MainActivity.applyDesktopModeToTabs() {
     val ua = buildUserAgent()
     tabManager.tabs.forEach { tab ->
         tab.webView.settings.userAgentString = tab.webView.customUserAgent ?: ua
+        WebAppearance.applyViewportMode(tab.webView.settings, desktopMode.enabled)
         applyUserAgentMetadata(tab.webView)
         if (desktopMode.enabled) addDesktopScript(tab) else removeDesktopScript(tab)
     }

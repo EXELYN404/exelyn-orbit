@@ -17,7 +17,13 @@ object ThemeMode {
     fun isSystemDark(): Boolean =
         (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    fun isLight(theme: String): Boolean = theme == LIGHT
+    fun isLight(theme: String): Boolean = when (theme) {
+        LIGHT -> true
+        DARK -> false
+        else -> !isSystemDark()
+    }
+
+    fun isDark(theme: String): Boolean = !isLight(theme)
 }
 
 object SystemDarkState {
@@ -39,4 +45,8 @@ object SystemDarkState {
 }
 
 @Composable
-fun rememberIsLightTheme(theme: String): Boolean = theme == ThemeMode.LIGHT
+fun rememberIsLightTheme(theme: String): Boolean = when (theme) {
+    ThemeMode.LIGHT -> true
+    ThemeMode.DARK -> false
+    else -> !SystemDarkState.isDark
+}

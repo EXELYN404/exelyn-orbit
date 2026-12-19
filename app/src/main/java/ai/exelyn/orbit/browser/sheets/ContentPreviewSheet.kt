@@ -230,8 +230,8 @@ private fun PreviewWebView(
                         javaScriptEnabled = request.isPage
                         builtInZoomControls = true
                         displayZoomControls = false
-                        loadWithOverviewMode = true
-                        useWideViewPort = true
+                        loadWithOverviewMode = request.isDesktop
+                        useWideViewPort = request.isDesktop
                         userAgentString = buildPreviewUserAgent(ctx, request.isDesktop)
                         loadsImagesAutomatically = !disableImages
                         mediaPlaybackRequiresUserGesture = disableAutoplay
@@ -240,6 +240,13 @@ private fun PreviewWebView(
 
                     if (request.isPage && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         PageScriptGuard.add(wv, activity.loadJsAsset("link_touch_tracker.js"), setOf("*"))
+                    }
+                    if (!request.isReaderMode &&
+                        WebAppearance.darkensPages(prefs, WebAppearance.followsAppTheme(prefs)) &&
+                        !WebAppearance.hasNativeDarkening() &&
+                        WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+                    ) {
+                        PageScriptGuard.add(wv, ctx.loadJsAsset("dark_mode.js"), setOf("*"))
                     }
                     if (request.isDesktop && request.isPage && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         PageScriptGuard.add(wv, activity.loadJsAsset("desktop_mode.js"), setOf("*"))
@@ -262,6 +269,11 @@ private fun PreviewWebView(
                                 val pageHost = runCatching { URL(pageUrl).host }.getOrElse { "" }
                                 if (!pageTitle.isNullOrEmpty()) onTitleChanged(pageTitle)
                                 if (pageHost.isNotEmpty()) onUrlChanged(pageHost)
+                                if (WebAppearance.darkensPages(prefs, WebAppearance.followsAppTheme(prefs)) &&
+                                    !WebAppearance.hasNativeDarkening()
+                                ) {
+                                    wv.evaluateJavascript(ctx.loadJsAsset("dark_mode.js"), null)
+                                }
                             }
 
                             if (request.isPage && !QuiverGuardWebIntegration.supportsDocumentStart) {

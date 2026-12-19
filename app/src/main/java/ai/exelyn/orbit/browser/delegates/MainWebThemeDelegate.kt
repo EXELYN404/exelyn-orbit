@@ -37,15 +37,23 @@ internal fun MainActivity.resolveWebThemeFollow(url: String?, incognito: Boolean
 internal fun MainActivity.applyWebTheme(tab: BrowserTab) {
     shortcutOverridesFor(tab)?.darkMode?.let {
         WebAppearance.applyForcedDarkMode(tab.webView, it)
+        syncDarkModeScript(tab, it)
         return
     }
     val follow = resolveWebThemeFollow(tab.pendingUrl ?: tab.webView.url ?: tab.url, tab.isIncognito)
     WebAppearance.applyDarkMode(tab.webView.settings, prefs, follow)
     WebAppearance.syncContentScheme(tab.webView, prefs, follow)
+    syncDarkModeScript(tab, WebAppearance.darkensPages(prefs, follow))
 }
 
 internal fun MainActivity.applyWebThemeToAllTabs() {
     tabManager.tabs.forEach { applyWebTheme(it) }
+}
+
+internal fun MainActivity.applyWebThemePreferenceChange() {
+    webThemeSessionFollow = null
+    incognitoWebThemeOverrides.clear()
+    applyWebDarkModeToAllTabs()
 }
 
 internal fun MainActivity.syncWebThemeForUrl(url: String) {
@@ -54,6 +62,7 @@ internal fun MainActivity.syncWebThemeForUrl(url: String) {
     val follow = resolveWebThemeFollow(url, tab.isIncognito)
     WebAppearance.applyDarkMode(tab.webView.settings, prefs, follow)
     WebAppearance.syncContentScheme(tab.webView, prefs, follow)
+    syncDarkModeScript(tab, WebAppearance.darkensPages(prefs, follow))
 }
 
 internal fun MainActivity.toggleWebTheme() {
@@ -74,7 +83,7 @@ internal fun MainActivity.toggleWebTheme() {
         webThemeSessionFollow = newFollow
     }
     applyWebTheme(tab)
-    if (!WebAppearance.hasNativeDarkening()) tab.webView.reload()
+    tab.webView.reload()
 }
 
 internal fun MainActivity.openWebThemeSettings() {
