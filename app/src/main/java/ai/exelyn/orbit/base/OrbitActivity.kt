@@ -128,7 +128,7 @@ abstract class OrbitActivity : AppCompatActivity() {
             recreate()
             return
         }
-        syncSystemTheme()
+        syncSystemTheme(resources.configuration)
         applyStatusBarVisibility()
         applyWindowChrome()
         window.decorView.post {
