@@ -1,0 +1,1 @@
+/workspace/project/exelyn-orbit/native/quiverguard-jni/target/i686-linux-android/release/libadblockrust.so: /workspace/project/exelyn-orbit/native/quiverguard-jni/src/bundled_resources.rs /workspace/project/exelyn-orbit/native/quiverguard-jni/src/lib.rs
