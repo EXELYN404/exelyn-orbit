@@ -10,3 +10,6 @@ captures/
 .cxx/
 *.jks
 *.keystore
+
+# Local agent memory
+.openhands/
