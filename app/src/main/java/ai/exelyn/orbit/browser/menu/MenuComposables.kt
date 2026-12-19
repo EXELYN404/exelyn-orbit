@@ -344,6 +344,7 @@ private fun menuEntryFor(
         CustomizableMenuItem.HISTORY -> MenuEntryUi(item, item.icon(), label, onClick = actions.onHistory)
         CustomizableMenuItem.READER_MODE -> MenuEntryUi(item, item.icon(), label, onClick = actions.onReaderMode)
         CustomizableMenuItem.FIND_IN_PAGE -> MenuEntryUi(item, item.icon(), label, enabled = snapshot.isWebPage, onClick = actions.onFindInPage)
+        CustomizableMenuItem.PAGE_INFO -> MenuEntryUi(item, item.icon(), label, enabled = snapshot.isWebPage, onClick = actions.onSiteInfo)
         CustomizableMenuItem.TRANSLATE -> MenuEntryUi(
             item, item.icon(), label,
             enabled = snapshot.canTranslatePage,

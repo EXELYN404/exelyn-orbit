@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.net.http.SslCertificate
 import androidx.lifecycle.lifecycleScope
+import ai.exelyn.orbit.BuildConfig
 import ai.exelyn.orbit.R
 import ai.exelyn.orbit.browser.MainActivity
 import ai.exelyn.orbit.browser.home.isOrbitHomeUrl
@@ -18,6 +19,7 @@ import ai.exelyn.orbit.ui.showOrbitSnackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONTokener
 
 private val SiteInfoPermissionTypes = listOf(
     SitePermissionDatabase.TYPE_CAMERA,
@@ -40,21 +42,57 @@ internal fun MainActivity.openSiteInfo(): Boolean {
     val isCertificateException = isSecure && (webView.webViewClient as? OrbitWebViewClient)?.hasSslException(host) == true
     val canManageCookies = !tab.isIncognito
 
+    val settings = webView.settings
+    val nativeInfo = buildString {
+        appendLine("App: ${BuildConfig.VERSION_NAME}")
+        appendLine("Desktop enabled: ${desktopMode.enabled}")
+        appendLine("Desktop applied: ${webView.appliedDesktopMode}")
+        appendLine("Wide viewport: ${settings.useWideViewPort}")
+        appendLine("Overview mode: ${settings.loadWithOverviewMode}")
+        appendLine("Custom UA: ${webView.customUserAgent ?: "(none)"}")
+        appendLine("UA: ${settings.userAgentString}")
+    }
+
+    uiState.siteInfoRequest = SiteInfoRequest(
+        url = url,
+        isIncognito = tab.isIncognito,
+        host = host,
+        isSecure = isSecure && !isCertificateException,
+        isCertificateException = isCertificateException,
+        certificate = certificate,
+        permissions = emptyList(),
+        canManageCookies = canManageCookies,
+        pageInfo = nativeInfo
+    )
     lifecycleScope.launch {
         val permissions = withContext(Dispatchers.IO) { loadSiteInfoPermissions(host) }
-        uiState.siteInfoRequest = SiteInfoRequest(
-            url = url,
-            isIncognito = tab.isIncognito,
-            host = host,
-            isSecure = isSecure && !isCertificateException,
-            isCertificateException = isCertificateException,
-            certificate = certificate,
-            permissions = permissions,
-            canManageCookies = canManageCookies
-        )
+        uiState.siteInfoRequest?.takeIf { it.url == url }?.let {
+            it.copy(permissions = permissions)
+        }
+    }
+    webView.evaluateJavascript(PAGE_INFO_SCRIPT) { raw ->
+        val js = runCatching { JSONTokener(raw.orEmpty()).nextValue() as? String }.getOrNull() ?: raw.orEmpty()
+        uiState.siteInfoRequest?.takeIf { it.url == url }?.let {
+            it.copy(pageInfo = nativeInfo + "\n" + js)
+        }
     }
     return true
 }
+
+private const val PAGE_INFO_SCRIPT = """
+(function() {
+    var m = document.querySelector('meta[name="viewport"]');
+    return [
+        'innerWidth: ' + window.innerWidth,
+        'clientWidth: ' + document.documentElement.clientWidth,
+        'screenWidth: ' + screen.width,
+        'viewport: ' + (m ? m.getAttribute('content') : '(none)'),
+        'touchPoints: ' + navigator.maxTouchPoints,
+        'platform: ' + navigator.platform,
+        'desktopScript: ' + (window.__orbitDesktopMode === true)
+    ].join('\n');
+})()
+""".trimIndent()
 
 internal fun MainActivity.changeSiteInfoPermission(host: String, type: String, state: String?) {
     lifecycleScope.launch {

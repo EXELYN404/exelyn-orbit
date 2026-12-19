@@ -365,12 +365,12 @@ private fun showPreviewLinkFromWebView(webView: WebView, linkUrl: String, onPrev
 private fun buildPreviewUserAgent(context: Context, isDesktop: Boolean): String {
     val defaultUA = WebSettings.getDefaultUserAgent(context)
     val chromeVersion = Regex("Chrome/([\\d.]+)").find(defaultUA)?.groupValues?.get(1) ?: "134.0.0.0"
-    val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-    return when {
-        isDesktop -> "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromeVersion Safari/537.36"
-        prefs.getBoolean("custom_user_agent", true) -> GenericUserAgent.mobile(defaultUA)
-        else -> defaultUA
+    if (isDesktop) {
+        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromeVersion Safari/537.36"
     }
+    val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+    val useGeneric = prefs.getBoolean("custom_user_agent", true)
+    return GenericUserAgent.mobileOrGeneric(defaultUA, useGeneric)
 }
 
 private fun buildDesktopHeaders(webView: WebView): Map<String, String> {

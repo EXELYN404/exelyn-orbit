@@ -15,10 +15,18 @@ object GenericUserAgent {
     fun majorVersion(defaultUserAgent: String): String =
         Regex("Chrome/(\\d+)").find(defaultUserAgent)?.groupValues?.get(1) ?: FALLBACK_MAJOR
 
+    private val MOBILE_UA = Regex("Mobile|Android|iPhone|iPad|iPod", RegexOption.IGNORE_CASE)
+
     fun mobile(defaultUserAgent: String): String {
         val major = majorVersion(defaultUserAgent)
         return "Mozilla/5.0 (Linux; Android $ANDROID_VERSION; $MODEL) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Mobile Safari/537.36"
     }
+
+    // Desktop-class WebView UAs make sites serve desktop HTML. Keep a real UA only when it is
+    // already mobile; otherwise use the generic mobile UA.
+    fun mobileOrGeneric(defaultUserAgent: String, useGeneric: Boolean): String =
+        if (useGeneric || !MOBILE_UA.containsMatchIn(defaultUserAgent)) mobile(defaultUserAgent)
+        else defaultUserAgent
 
     fun resolve(context: Context): String {
         val defaultUserAgent = WebSettings.getDefaultUserAgent(context)
