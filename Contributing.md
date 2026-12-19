@@ -2,7 +2,7 @@
 
 Contributions, bug reports, and feature requests are welcome.
 
-1. [Open an issue](https://github.com/jhaiian/ClintBrowser/issues) to report a bug or suggest a feature
+1. [Open an issue](https://github.com/EXELYN404/ExelynExelyn Orbit/issues) to report a bug or suggest a feature
 2. Fork the repo and create a branch for your change
 3. Submit a pull request with a clear description
 
@@ -66,8 +66,8 @@ Thank you for helping make the app available in more languages!
 ### Steps
 
 ```bash
-git clone https://github.com/jhaiian/ClintBrowser.git
-cd ClintBrowser
+git clone https://github.com/EXELYN404/ExelynExelyn Orbit.git
+cd ExelynExelyn Orbit
 ```
 
 Create a `local.properties` file in the root with your SDK path:
@@ -135,7 +135,7 @@ Your workflow needs a GitHub token to push commits and tags. Follow these steps:
 
 1. Go to **GitHub Settings → Developer settings → Personal Access Tokens → Tokens (classic)**.
 2. Click **Generate new token → Generate new token (classic)**.
-3. Give the token a name (e.g., `Clint Browser CI`).
+3. Give the token a name (e.g., `Exelyn Orbit CI`).
 4. Set an expiration (recommended: 90 days or no expiration if you rotate it regularly).
 5. Under **Scopes**, check:  
    - `repo` → Full control of private repositories

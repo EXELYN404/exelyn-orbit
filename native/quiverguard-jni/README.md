@@ -1,10 +1,10 @@
 # quiverguard-jni
 
-JNI bridge between Quiver Guard (ClintBrowser's ad blocker) and
+JNI bridge between Quiver Guard (ExelynOrbit's ad blocker) and
 [adblock-rust](https://github.com/brave/adblock-rust), pinned to `=0.13.3`.
 
 Kotlin interacts with this library through
-`com.jhaiian.clint.quiver.engine.QuiverGuardNative`; see that file and
+`ai.exelyn.orbit.quiver.engine.QuiverGuardNative`; see that file and
 `QuiverGuardEngine.kt` for the Kotlin-side API.
 
 ## Why this exists as a separate crate

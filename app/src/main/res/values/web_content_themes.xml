@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="ClintWebContentLight" parent="">
+    <style name="OrbitWebContentLight" parent="">
         <item name="android:isLightTheme">true</item>
     </style>
-    <style name="ClintWebContentDark" parent="">
+    <style name="OrbitWebContentDark" parent="">
         <item name="android:isLightTheme">false</item>
     </style>
 </resources>

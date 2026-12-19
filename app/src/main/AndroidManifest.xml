@@ -61,7 +61,7 @@
     </queries>
 
     <application
-        android:name=".app.ClintApplication"
+        android:name=".app.OrbitApplication"
         android:allowBackup="true"
         android:requestLegacyExternalStorage="true"
         android:icon="@mipmap/ic_launcher"
@@ -119,176 +119,6 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
 
-        <activity-alias
-            android:name=".appicon.LauncherDaylight"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_daylight"
-            android:roundIcon="@mipmap/ic_launcher_daylight">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherViolet"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_violet"
-            android:roundIcon="@mipmap/ic_launcher_violet">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherOcean"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_ocean"
-            android:roundIcon="@mipmap/ic_launcher_ocean">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherForest"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_forest"
-            android:roundIcon="@mipmap/ic_launcher_forest">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherSunset"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_sunset"
-            android:roundIcon="@mipmap/ic_launcher_sunset">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherRose"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_rose"
-            android:roundIcon="@mipmap/ic_launcher_rose">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherMidnight"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_midnight"
-            android:roundIcon="@mipmap/ic_launcher_midnight">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherNoir"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_noir"
-            android:roundIcon="@mipmap/ic_launcher_noir">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherChristmas"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_christmas"
-            android:roundIcon="@mipmap/ic_launcher_christmas">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".appicon.LauncherDoomsday"
-            android:targetActivity=".browser.MainActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:icon="@mipmap/ic_launcher_doomsday"
-            android:roundIcon="@mipmap/ic_launcher_doomsday">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
         <activity
             android:name=".customtab.CustomTabLauncherActivity"
             android:exported="true"
@@ -326,7 +156,7 @@
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation"
-            android:theme="@style/Theme.Clint.Translucent">
+            android:theme="@style/Theme.Orbit.Translucent">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -392,7 +222,7 @@
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation"
-            android:theme="@style/Theme.Clint.Translucent">
+            android:theme="@style/Theme.Orbit.Translucent">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -461,7 +291,7 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation"
-            android:theme="@style/Theme.Clint.Translucent" />
+            android:theme="@style/Theme.Orbit.Translucent" />
 
         <activity
             android:name=".mediacapture.VideoPreviewActivity"
@@ -496,13 +326,13 @@
             android:excludeFromRecents="true"
             android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation"
             android:windowSoftInputMode="stateHidden|adjustResize"
-            android:theme="@style/Theme.Clint.Translucent" />
+            android:theme="@style/Theme.Orbit.Translucent" />
 
         <activity-alias
-            android:name=".downloads.ClintDownloaderAlias"
+            android:name=".downloads.OrbitDownloaderAlias"
             android:targetActivity=".downloads.DownloadReceiverActivity"
             android:exported="true"
-            android:label="@string/clint_downloader_label"
+            android:label="@string/orbit_downloader_label"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round">
             <intent-filter>
@@ -642,12 +472,6 @@
             android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation"
             android:parentActivityName=".settings.SettingsActivity" />
 
-        <activity
-            android:name=".settings.supportclint.SupportClintActivity"
-            android:exported="false"
-            android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation"
-            android:parentActivityName=".settings.SettingsActivity" />
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -670,8 +494,8 @@
             android:name=".downloads.DownloadActionReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.jhaiian.clint.DOWNLOAD_PAUSE" />
-                <action android:name="com.jhaiian.clint.DOWNLOAD_RESUME" />
+                <action android:name="ai.exelyn.orbit.DOWNLOAD_PAUSE" />
+                <action android:name="ai.exelyn.orbit.DOWNLOAD_RESUME" />
             </intent-filter>
         </receiver>
 
@@ -691,7 +515,7 @@
             android:windowSoftInputMode="stateHidden" />
 
         <service
-            android:name=".customtab.ClintCustomTabsService"
+            android:name=".customtab.OrbitCustomTabsService"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.support.customtabs.action.CustomTabsService" />
