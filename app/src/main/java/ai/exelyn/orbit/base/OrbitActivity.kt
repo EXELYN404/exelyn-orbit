@@ -80,7 +80,7 @@ abstract class OrbitActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        appliedTheme = prefs[AppearancePrefs.THEME]
+        appliedTheme = prefs[AppearancePrefs.THEME].trim().lowercase()
         appliedAccent = prefs[AppearancePrefs.ACCENT]
         appliedIntensity = prefs[AppearancePrefs.INTENSITY]
         appliedCustomRevision = prefs.getLong(CUSTOM_THEME_REVISION_PREF, 0L)
@@ -92,11 +92,11 @@ abstract class OrbitActivity : AppCompatActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        syncSystemTheme()
+        syncSystemTheme(newConfig)
     }
 
-    private fun syncSystemTheme() {
-        val systemDark = ThemeMode.isSystemDark()
+    private fun syncSystemTheme(config: Configuration) {
+        val systemDark = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         if (systemDark == appliedSystemDark) return
         appliedSystemDark = systemDark
         onSystemUiModeChanged()
@@ -105,6 +105,8 @@ abstract class OrbitActivity : AppCompatActivity() {
             onSystemThemeChanged()
         }
     }
+
+    protected fun appliedThemeMode(): String = appliedTheme ?: ThemeMode.SYSTEM
 
     protected open fun onSystemUiModeChanged() {}
 
@@ -116,7 +118,7 @@ abstract class OrbitActivity : AppCompatActivity() {
         super.onResume()
         openDialogCount = 0
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val currentTheme = prefs[AppearancePrefs.THEME]
+        val currentTheme = prefs[AppearancePrefs.THEME].trim().lowercase()
         val currentAccent = prefs[AppearancePrefs.ACCENT]
         val currentIntensity = prefs[AppearancePrefs.INTENSITY]
         val currentLanguage = prefs.getString(LocaleHelper.PREF_APP_LANGUAGE, LocaleHelper.LANGUAGE_SYSTEM) ?: LocaleHelper.LANGUAGE_SYSTEM
@@ -161,10 +163,10 @@ abstract class OrbitActivity : AppCompatActivity() {
 
     fun captureAndRecreate(newTheme: String) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val current = prefs[AppearancePrefs.THEME]
-        if (current == newTheme) return
+        val current = prefs[AppearancePrefs.THEME].trim().lowercase()
+        if (current == newTheme.trim().lowercase()) return
         captureScreenBitmap()
-        prefs.edit().putString(AppearancePrefs.THEME.key, newTheme).commit()
+        prefs.edit().putString(AppearancePrefs.THEME.key, newTheme.trim().lowercase()).commit()
         (application as? OrbitApplication)?.applyNightMode()
         window.setWindowAnimations(0)
         recreate()

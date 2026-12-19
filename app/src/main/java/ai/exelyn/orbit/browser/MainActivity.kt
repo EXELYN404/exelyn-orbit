@@ -495,6 +495,13 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         refreshActiveShortcut()
         installServiceWorkerMediaCapture()
         applyWebThemeToAllTabs()
+        val active = tabManager.activeTab
+        if (active != null) {
+            val pending = active.pendingUrl
+            if (syncDesktopModeForUrl(pending ?: active.webView.url ?: active.url) && pending == null) {
+                active.webView.reload()
+            }
+        }
         applyWebAccessibilityToAllTabs()
         OrbitDownloadManager.resumeTimeoutPaused(this)
         refreshBackgroundPlaybackVisibility()

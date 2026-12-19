@@ -43,7 +43,7 @@ class WebAppActivity : MainActivity() {
     @Suppress("DEPRECATION")
     private fun applyTaskDescription(shortcut: WebAppShortcut) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val chrome = resolveThemeChrome(this, prefs[AppearancePrefs.THEME], prefs[AppearancePrefs.ACCENT], prefs[AppearancePrefs.INTENSITY])
+        val chrome = resolveThemeChrome(this, prefs[AppearancePrefs.THEME].trim().lowercase(), prefs[AppearancePrefs.ACCENT], prefs[AppearancePrefs.INTENSITY])
         val color = ColorUtils.setAlphaComponent(shortcut.themeColor ?: chrome.statusBar, 255)
         setTaskDescription(ActivityManager.TaskDescription(shortcut.name, ShortcutIconRenderer.render(this, shortcut).bitmap, color))
     }

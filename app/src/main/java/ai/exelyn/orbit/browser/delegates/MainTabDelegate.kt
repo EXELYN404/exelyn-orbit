@@ -296,12 +296,16 @@ internal fun MainActivity.attachActiveWebView() {
     }
     syncParkedMediaViews()
     desktopMode.cancelReload()
-    syncDesktopModeForUrl(tab.pendingUrl ?: tab.webView.url ?: tab.url)
+    val pendingUrl = tab.pendingUrl
+    val desktopChanged = syncDesktopModeForUrl(pendingUrl ?: tab.webView.url ?: tab.url)
     applyWebTheme(tab)
-    tab.pendingUrl?.let { pending ->
+    if (pendingUrl != null) {
         tab.pendingUrl = null
-        prepareCacheForNavigation(tab, pending)
-        tab.webView.loadUrl(pending)
+        prepareCacheForNavigation(tab, pendingUrl)
+        val headers = buildRequestHeaders(pendingUrl, tab.webView.desktopHintsFor(tab.webView.appliedDesktopMode))
+        if (headers != null) tab.webView.loadUrl(pendingUrl, headers) else tab.webView.loadUrl(pendingUrl)
+    } else if (desktopChanged && !tab.webView.url.isNullOrEmpty()) {
+        tab.webView.reload()
     }
     updateIncognitoState(tab.isIncognito)
     uiState.activeTabId = tab.id
@@ -350,7 +354,6 @@ internal fun MainActivity.openRefreshLinkTab(url: String) {
 }
 
 private fun MainActivity.bindTab(tab: BrowserTab) {
-    if (desktopMode.enabled) addDesktopScript(tab)
     addDarkModeScript(tab)
     addAutoplayScript(tab)
     addSaveDataScript(tab)
@@ -368,7 +371,9 @@ private fun MainActivity.bindTab(tab: BrowserTab) {
         onTabUrlUpdatedCallback = { wv, url -> onTabUrlUpdated(wv, url) },
         onWebsiteBlockedCallback = { blockedUrl -> onWebsiteBlocked(blockedUrl, tab.url, tab.id) },
         onQuiverGuardDocumentBlocked = { blockedUrl -> onQuiverGuardDocumentBlocked(blockedUrl, tab.id) },
-        getDesktopHeaders = { buildRequestHeaders() },
+        getDesktopHeaders = {
+            buildRequestHeaders(desktop = tab.webView.desktopHintsFor(tab.webView.appliedDesktopMode))
+        },
         getTabId = { tab.id },
         isIncognito = { tab.isIncognito },
         isCustomHttpAuthEnabled = { isCustomHttpAuthEnabled() },

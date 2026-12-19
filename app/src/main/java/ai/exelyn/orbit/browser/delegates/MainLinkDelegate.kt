@@ -203,7 +203,8 @@ internal fun MainActivity.handleLinkOpenInNewTabInGroup(url: String) {
 
 internal fun MainActivity.handleLinkPreviewPage(url: String) {
     if (uiState.contentPreviewRequest != null) return
-    uiState.contentPreviewRequest = ContentPreviewRequest.forPage(url, desktopMode.enabled)
+    val desktop = tabManager.activeTab?.webView?.appliedDesktopMode == true
+    uiState.contentPreviewRequest = ContentPreviewRequest.forPage(url, desktop)
 }
 
 internal fun MainActivity.handleLinkCopyAddress(url: String) {

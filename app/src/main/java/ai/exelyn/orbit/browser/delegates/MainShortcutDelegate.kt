@@ -130,7 +130,8 @@ internal fun MainActivity.applyShortcutUserAgent(shortcutId: String, userAgent: 
         .forEach { tab ->
             if (tab.webView.customUserAgent != userAgent) {
                 tab.webView.customUserAgent = userAgent
-                tab.webView.settings.userAgentString = userAgent ?: buildUserAgent()
+                tab.webView.settings.userAgentString = userAgent ?: userAgentFor(tab.webView.appliedDesktopMode)
+                applyUserAgentMetadata(tab.webView, tab.webView.desktopHintsFor(tab.webView.appliedDesktopMode))
                 if (tab === tabManager.activeTab) tab.webView.reload()
             }
         }

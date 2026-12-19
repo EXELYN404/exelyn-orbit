@@ -36,6 +36,8 @@ class OrbitWebView(context: Context) : WebView(context) {
 
     var customUserAgent: String? = null
 
+    internal var appliedDesktopMode: Boolean = false
+
     var findRequestHandler: ((String) -> Unit)? = null
 
     var returnedHomeOnBack = false

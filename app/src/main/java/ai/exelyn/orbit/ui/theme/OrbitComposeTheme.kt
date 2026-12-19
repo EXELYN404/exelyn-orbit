@@ -84,7 +84,9 @@ fun resolveOrbitColors(context: Context, isLight: Boolean, accent: String, inten
 @Composable
 fun rememberAppTheme(): String {
     val context = LocalContext.current
-    return remember(context) { PreferenceManager.getDefaultSharedPreferences(context)[AppearancePrefs.THEME] }
+    return remember(context) {
+        PreferenceManager.getDefaultSharedPreferences(context)[AppearancePrefs.THEME].trim().lowercase()
+    }
 }
 
 @Composable

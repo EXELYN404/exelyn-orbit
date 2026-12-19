@@ -85,7 +85,7 @@ internal class MainUiState(private val desktopMode: DesktopMode) {
     var isBookmarked by mutableStateOf(false)
     var hasActiveUrl by mutableStateOf(false)
     var isHomePage by mutableStateOf(false)
-    val isDesktopMode: Boolean get() = desktopMode.enabled
+    val isDesktopMode: Boolean get() = !isHomePage && desktopMode.enabled
     var homepageRefresh by mutableIntStateOf(0)
 
     var bookmarkFolderDialogOpen by mutableStateOf(false)

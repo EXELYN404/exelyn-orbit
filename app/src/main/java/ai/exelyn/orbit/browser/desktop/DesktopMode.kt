@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.preference.PreferenceManager
-import ai.exelyn.orbit.browser.home.CLINT_HOME_HOST
 import ai.exelyn.orbit.browser.home.isOrbitHomeUrl
 import ai.exelyn.orbit.settings.desktopmode.DesktopModeActivity
 import ai.exelyn.orbit.settings.sitepermissions.SitePermissionDatabase
@@ -50,17 +49,20 @@ internal class DesktopMode(private val choices: DesktopSiteChoices) {
     private var lockedHost: String? = null
     private var pendingReload: String? = null
     private val incognitoOptOuts = mutableSetOf<String>()
+    private val manualDomains = mutableSetOf<String>()
 
     fun settleFor(url: String, incognito: Boolean): Boolean {
         val host = webHostOf(url) ?: return false
         val remembers = choices.remembersSites
         val domain = registeredDomain(host)
-        val saved = remembers && !(incognito && domain in incognitoOptOuts) && choices.isSaved(host)
+        val manual = !incognito && domain in manualDomains
+        val saved = manual || (remembers && !(incognito && domain in incognitoOptOuts) && choices.isSaved(host))
         val locked = lockedHost
         val enable = forced ?: when {
             saved -> true
             !enabled -> false
-            !remembers || locked == null || locked == CLINT_HOME_HOST -> true
+            // Desktop mode is per-site: never leak it to another domain.
+            locked == null -> false
             else -> registeredDomain(locked) == domain
         }
         lockedHost = if (enable) host else null
@@ -70,13 +72,15 @@ internal class DesktopMode(private val choices: DesktopSiteChoices) {
     }
 
     fun toggle(url: String?, incognito: Boolean) {
+        val host = webHostOf(url ?: return) ?: return
         enabled = !enabled
         pendingReload = null
-        val onHome = isOrbitHomeUrl(url)
-        val host = if (onHome) null else url?.let { runCatching { Uri.parse(it).host }.getOrNull() }?.takeIf { it.isNotEmpty() }
-        lockedHost = if (enabled) (if (onHome) CLINT_HOME_HOST else host) else null
-        if (host == null || !choices.remembersSites) return
+        lockedHost = if (enabled) host else null
         val domain = registeredDomain(host)
+        if (!incognito) {
+            if (enabled) manualDomains.add(domain) else manualDomains.remove(domain)
+        }
+        if (!choices.remembersSites) return
         when {
             incognito -> if (enabled) incognitoOptOuts.remove(domain) else incognitoOptOuts.add(domain)
             enabled -> {
@@ -85,6 +89,12 @@ internal class DesktopMode(private val choices: DesktopSiteChoices) {
             }
             else -> choices.forget(host)
         }
+    }
+
+    fun leaveSite() {
+        enabled = false
+        lockedHost = null
+        pendingReload = null
     }
 
     fun holdReload(url: String) {

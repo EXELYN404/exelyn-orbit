@@ -12,7 +12,6 @@ import ai.exelyn.orbit.browser.suggestions.SUGGESTIONS_HISTORY_LIMIT_DEFAULT
 import ai.exelyn.orbit.browser.suggestions.SUGGESTIONS_BOOKMARK_LIMIT_DEFAULT
 import ai.exelyn.orbit.browser.suggestions.SuggestionFetcher
 import ai.exelyn.orbit.settings.datasaver.DataSaverMode
-import ai.exelyn.orbit.browser.webview.loadJsAsset
 import android.content.Context
 import android.Manifest
 import android.widget.Toast
@@ -330,8 +329,10 @@ internal fun MainActivity.loadUrl(input: String) {
     val url = formatUrl(input)
     val wv = tabManager.activeTab?.webView ?: return
     tabManager.activeTab?.url = url
+    syncDesktopModeForUrl(url)
+    syncWebThemeForUrl(url)
     uiState.isHomePage = isOrbitHomeUrl(url)
-    val headers = buildRequestHeaders(url)
+    val headers = buildRequestHeaders(url, wv.desktopHintsFor(wv.appliedDesktopMode))
     tabManager.activeTab?.let { prepareCacheForNavigation(it, url) }
     if (headers != null) wv.loadUrl(url, headers) else wv.loadUrl(url)
     hideKeyboardOnly()
@@ -392,14 +393,14 @@ internal fun MainActivity.onPageStarted(url: String) {
 internal fun MainActivity.onPageFinished(url: String) {
     swipeRefreshView.isRefreshing = false
     updateAddressBar(url)
-    tabManager.activeTab?.webView?.let { wv ->
+    tabManager.activeTab?.let { tab ->
+        val wv = tab.webView
         injectScrollTracker(wv)
         injectBottomNavDetector(wv)
         injectCanvasTouchDetector(wv)
-        val follow = resolveWebThemeFollow(url, tabManager.activeTab?.isIncognito == true)
-        if (WebAppearance.darkensPages(prefs, follow) && !WebAppearance.hasNativeDarkening()) {
-            wv.evaluateJavascript(loadJsAsset("dark_mode.js"), null)
-        }
+        val forcedDark = shortcutOverridesFor(tab)?.darkMode
+        val dark = forcedDark ?: WebAppearance.darkensPages(prefs, resolveWebThemeFollow(url, tab.isIncognito))
+        if (dark) wv.evaluateJavascript(darkModeScript(), null)
     }
     nestedScrollActive = false
     canvasTouchActive = false
