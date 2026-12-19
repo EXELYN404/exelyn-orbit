@@ -254,7 +254,7 @@ class OrbitWebView(context: Context) : WebView(context) {
     // Loading before the first layout gives the page a stale wide viewport. Defer attached
     // tabs until they have a real size; background tabs still load immediately.
     private fun loadWhenReady(url: String, headers: Map<String, String>?) {
-        if (!isAttachedToWindow || (width > 0 && height > 0)) {
+        if (parent == null || (width > 0 && height > 0)) {
             pendingLoad = null
             clearPendingLayoutListener()
             loadNow(url, headers)

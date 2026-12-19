@@ -118,8 +118,8 @@ internal fun MainActivity.restoreTabs(): Boolean {
             .filter { it.id in referencedGroupIds }
             .forEach { tabManager.restoreGroup(it) }
     }
-    savedTabs.forEachIndexed { index, saved ->
-        openNewTabSilent(saved.url, saved.tabId, saved.shortcutId, deferLoad = index != activeIndex, title = saved.title, profileId = saved.profileId, groupId = saved.groupId.takeIf { groupsEnabled }, isPinned = saved.isPinned)
+    savedTabs.forEach { saved ->
+        openNewTabSilent(saved.url, saved.tabId, saved.shortcutId, title = saved.title, profileId = saved.profileId, groupId = saved.groupId.takeIf { groupsEnabled }, isPinned = saved.isPinned)
     }
     tabManager.pruneEmptyGroups()
     val activeTabId = savedTabs[activeIndex].tabId
@@ -189,7 +189,6 @@ internal fun MainActivity.openNewTabSilent(
     url: String,
     id: String = UUID.randomUUID().toString(),
     shortcutId: String? = null,
-    deferLoad: Boolean = false,
     title: String? = null,
     profileId: String = WebProfiles.DEFAULT_ID,
     groupId: String? = null,
@@ -200,10 +199,7 @@ internal fun MainActivity.openNewTabSilent(
     if (!title.isNullOrBlank()) tab.title = title
     tabManager.add(tab)
     bindTab(tab)
-    if (deferLoad) tab.pendingUrl = url else {
-        prepareCacheForNavigation(tab, url)
-        webView.loadUrl(url)
-    }
+    tab.pendingUrl = url
 }
 
 internal fun MainActivity.openNewTabInBackground(url: String, openerTabId: String? = null): BrowserTab {

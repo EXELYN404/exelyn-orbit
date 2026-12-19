@@ -110,7 +110,7 @@ private fun MainActivity.showShortcutTabs(shortcutId: String, fallbackUrl: Strin
     if (persistedTabs.isNotEmpty()) {
         val activeId = persistedTabs.firstOrNull { it.isActive }?.tabId ?: persistedTabs.first().tabId
         persistedTabs.forEach { saved ->
-            openNewTabSilent(saved.url, saved.tabId, shortcutId, deferLoad = saved.tabId != activeId, title = saved.title, profileId = shortcutProfile)
+            openNewTabSilent(saved.url, saved.tabId, shortcutId, title = saved.title, profileId = shortcutProfile)
         }
         if (!activateTab(activeId)) activateTab(tabManager.tabs.lastIndex)
         return ShortcutTabsShown.RESTORED

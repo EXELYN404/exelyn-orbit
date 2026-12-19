@@ -157,7 +157,6 @@ private fun MainActivity.reopenClosedTabs(
         openNewTabSilent(
             snapshot.url,
             id = id,
-            deferLoad = true,
             title = snapshot.title,
             profileId = snapshot.profileId,
             groupId = snapshot.groupId.takeIf { groupsEnabled },
