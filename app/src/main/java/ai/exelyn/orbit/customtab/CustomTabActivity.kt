@@ -82,7 +82,6 @@ import ai.exelyn.orbit.ui.listscreen.ListMenuItem
 import ai.exelyn.orbit.ui.theme.OrbitComposeTheme
 import ai.exelyn.orbit.ui.theme.LocalOrbitColors
 import ai.exelyn.orbit.browser.webview.WebAccessibility
-import ai.exelyn.orbit.browser.webview.WebAppearance
 import ai.exelyn.orbit.util.copyToClipboard
 import ai.exelyn.orbit.util.ignoreErrors
 
