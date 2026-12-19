@@ -54,6 +54,7 @@ internal fun MainActivity.closeAllIncognitoTabs() {
 }
 
 internal fun MainActivity.saveTabs(blocking: Boolean = false) {
+    if (startupTabsPending) return
     tabManager.touchActive()
     if (isWebApp) {
         webAppShortcutId?.let { persistShortcutTabsSession(it, async = false) }

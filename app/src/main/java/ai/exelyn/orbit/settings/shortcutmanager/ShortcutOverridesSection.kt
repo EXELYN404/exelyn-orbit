@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
@@ -89,9 +88,6 @@ internal fun ShortcutOverridesSection(state: ShortcutSettingsUiState) {
         }
         SwitchRow(Icons.Filled.BrightnessHigh, R.string.shortcut_override_screen_on_title, R.string.shortcut_override_screen_on_summary, overrides.keepScreenOn) {
             update { copy(keepScreenOn = !keepScreenOn) }
-        }
-        SwitchRow(Icons.Filled.Image, R.string.shortcut_override_splash_title, R.string.shortcut_override_splash_summary, overrides.splash) {
-            update { copy(splash = !splash) }
         }
     }
 

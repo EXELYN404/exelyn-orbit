@@ -131,7 +131,6 @@ internal class MainUiState(private val desktopMode: DesktopMode) {
     var framelessLinkScope: ShortcutLinkScope? = null
     var activeShortcut: WebAppShortcut? = null
     val shortcutOverrides: ShortcutOverrides? get() = activeShortcut?.overrides
-    var shortcutSplash by mutableStateOf<ShortcutSplash?>(null)
 
     var imageLongPressRequest by mutableStateOf<ImageLongPressRequest?>(null)
     var linkLongPressRequest by mutableStateOf<LinkLongPressRequest?>(null)

@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Hide the status bar and navigation bar</string>
     <string name="shortcut_override_screen_on_title">Keep screen on</string>
     <string name="shortcut_override_screen_on_summary">The screen stays on while this shortcut is open</string>
-    <string name="shortcut_override_splash_title">Splash screen</string>
-    <string name="shortcut_override_splash_summary">Show the icon and name while the page loads</string>
     <string name="shortcut_override_open_at_start_title">Always open the start page</string>
     <string name="shortcut_override_open_at_start_summary">Open the shortcut\'s address every time instead of the last page you viewed</string>
     <string name="shortcut_override_capture_links_title">Open matching links here</string>

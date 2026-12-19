@@ -512,8 +512,6 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
                     .background(if (framelessThemeColor != null) Color(framelessThemeColor) else colors.surface)
             )
         }
-
-        ShortcutSplashOverlay(activity, state.shortcutSplash) { state.shortcutSplash = null }
     }
 }
 

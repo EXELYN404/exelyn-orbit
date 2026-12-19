@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">स्टेटस बार और नेविगेशन बार छिपाएं</string>
     <string name="shortcut_override_screen_on_title">स्क्रीन चालू रखें</string>
     <string name="shortcut_override_screen_on_summary">यह शॉर्टकट खुला रहने तक स्क्रीन चालू रहेगी</string>
-    <string name="shortcut_override_splash_title">स्प्लैश स्क्रीन</string>
-    <string name="shortcut_override_splash_summary">पेज लोड होने तक आइकॉन और नाम दिखाएं</string>
     <string name="shortcut_override_open_at_start_title">हमेशा शुरुआती पेज खोलें</string>
     <string name="shortcut_override_open_at_start_summary">पिछली बार देखे गए पेज के बजाय हर बार शॉर्टकट का पता खोलें</string>
     <string name="shortcut_override_capture_links_title">मिलते-जुलते लिंक यहीं खोलें</string>

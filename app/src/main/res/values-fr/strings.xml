@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Masquer la barre d\'état et la barre de navigation</string>
     <string name="shortcut_override_screen_on_title">Garder l\'écran allumé</string>
     <string name="shortcut_override_screen_on_summary">L\'écran reste allumé quand ce raccourci est ouvert</string>
-    <string name="shortcut_override_splash_title">Écran de démarrage</string>
-    <string name="shortcut_override_splash_summary">Afficher l\'icône et le nom pendant le chargement de la page</string>
     <string name="shortcut_override_open_at_start_title">Toujours ouvrir la page de départ</string>
     <string name="shortcut_override_open_at_start_summary">Ouvrir l\'adresse du raccourci à chaque fois au lieu de la dernière page consultée</string>
     <string name="shortcut_override_capture_links_title">Ouvrir les liens de ce site ici</string>

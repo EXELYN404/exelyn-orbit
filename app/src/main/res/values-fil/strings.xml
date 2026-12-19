@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Itago ang status bar at navigation bar</string>
     <string name="shortcut_override_screen_on_title">Panatilihing bukas ang screen</string>
     <string name="shortcut_override_screen_on_summary">Hindi mamamatay ang screen habang bukas ang shortcut na ito</string>
-    <string name="shortcut_override_splash_title">Splash screen</string>
-    <string name="shortcut_override_splash_summary">Ipakita ang icon at pangalan habang naglo-load ang page</string>
     <string name="shortcut_override_open_at_start_title">Laging buksan ang panimulang page</string>
     <string name="shortcut_override_open_at_start_summary">Buksan ang address ng shortcut tuwing bubuksan ito sa halip na ang huling page na tiningnan mo</string>
     <string name="shortcut_override_capture_links_title">Dito buksan ang mga katugmang link</string>

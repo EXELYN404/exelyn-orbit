@@ -21,6 +21,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -132,6 +133,8 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
 
     internal val desktopMode = DesktopMode(SitePermissionDesktopChoices(this))
     internal val uiState = MainUiState(desktopMode)
+
+    internal var startupTabsPending = false
 
     override val systemBars: SystemBars
         get() = SystemBars(uiState.hideStatusBar, uiState.hideSystemNavigation)
@@ -337,63 +340,72 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
             }
         }
 
-        OrbitDownloadManager.createNotificationChannel(this)
-        OrbitDownloadManager.init(this)
         initializeQuiverGuardEngine()
-        initializeWebsiteBlockerEngine()
-        installServiceWorkerMediaCapture()
-        observeQuiverGuardCounter()
-        createWebNotificationChannel()
-        if (!isWebApp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            !prefs.getBoolean(SetupActivity.PREF_NOTIFICATIONS_ASKED, false) &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestSystemPermission(Manifest.permission.POST_NOTIFICATIONS) {}
-        }
-        if (!isWebApp && !BuildConfig.IS_FOSS && prefs.getBoolean("check_update_on_launch", true)) {
-            val skipOnMetered = prefs.getBoolean("skip_update_on_metered", true)
-            val isBeta = prefs.getBoolean("beta_channel", false)
-            if (!skipOnMetered || !isNetworkMetered()) {
-                UpdateChecker.check(this, isBeta, silent = true)
-            }
-        }
         migrateScrollHideMode()
         migrateLegacyTabMenuStyle()
         setupSwipeRefresh()
         setupAddressBar()
         applyAddressBarPosition()
+
         val webAppId = webAppShortcutId
         if (webAppId != null) {
+            OrbitDownloadManager.createNotificationChannel(this)
+            OrbitDownloadManager.init(this)
+            initializeWebsiteBlockerEngine()
+            installServiceWorkerMediaCapture()
+            observeQuiverGuardCounter()
+            createWebNotificationChannel()
             applyShortcutFrameless(webAppId)
             val launched = savedInstanceState == null
             openOrResumeShortcutTab(webAppId, null, intent.getStringExtra(EXTRA_SHORTCUT_TARGET_URL)?.takeIf { launched }, launched)
             setupBackPressedDispatcher()
             return
         }
+
         val isEngineRestart = intent.getBooleanExtra(EXTRA_ENGINE_RESTART, false)
         if (savedInstanceState == null && !isEngineRestart && PrivacyPrefs.closesTabsOnExit(prefs)) discardSavedTabs()
         IncognitoNotification.closeTabsHandler = closeIncognitoTabsHandler
-        if (savedInstanceState == null && !isEngineRestart) ProfileWiper.purgeTemporary(this, synchronous = true)
         val refreshLinkTarget = RefreshLinkTarget.from(intent)
         val shortcutId = intent.getStringExtra(EXTRA_SHORTCUT_ID)
         val searchAction = searchActionFrom(intent)
+        val intentUrl = getUrlFromIntent(intent)
+        val newTabIncognito = newTabModeFrom(intent)
+        val shortcutTargetUrl = intent.getStringExtra(EXTRA_SHORTCUT_TARGET_URL)
         applyShortcutFrameless(shortcutId)
-        if (refreshLinkTarget != null) {
-            setIntent(Intent())
-            restoreTabs()
-            startRefreshLinkSession(refreshLinkTarget)
-        } else if (shortcutId != null) {
-            val fallbackUrl = getUrlFromIntent(intent)
-            val targetUrl = intent.getStringExtra(EXTRA_SHORTCUT_TARGET_URL)
-            setIntent(Intent())
-            restoreTabs()
-            openOrResumeShortcutTab(shortcutId, fallbackUrl, targetUrl)
-        } else {
-            val intentUrl = getUrlFromIntent(intent)
-            val newTabIncognito = newTabModeFrom(intent)
-            setIntent(Intent())
-            if (newTabIncognito != null) {
+        setIntent(Intent())
+
+        // Draw the chrome first; heavy services and tab restore wait for the first frame.
+        startupTabsPending = true
+        runAfterFirstFrame {
+            if (isFinishing || isDestroyed) return@runAfterFirstFrame
+            if (savedInstanceState == null && !isEngineRestart) ProfileWiper.purgeTemporary(this, synchronous = true)
+            OrbitDownloadManager.createNotificationChannel(this)
+            OrbitDownloadManager.init(this)
+            initializeWebsiteBlockerEngine()
+            installServiceWorkerMediaCapture()
+            observeQuiverGuardCounter()
+            createWebNotificationChannel()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !prefs.getBoolean(SetupActivity.PREF_NOTIFICATIONS_ASKED, false) &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestSystemPermission(Manifest.permission.POST_NOTIFICATIONS) {}
+            }
+            if (!BuildConfig.IS_FOSS && prefs.getBoolean("check_update_on_launch", true)) {
+                val skipOnMetered = prefs.getBoolean("skip_update_on_metered", true)
+                val isBeta = prefs.getBoolean("beta_channel", false)
+                if (!skipOnMetered || !isNetworkMetered()) {
+                    UpdateChecker.check(this, isBeta, silent = true)
+                }
+            }
+            if (refreshLinkTarget != null) {
+                restoreTabs()
+                startRefreshLinkSession(refreshLinkTarget)
+            } else if (shortcutId != null) {
+                restoreTabs()
+                openOrResumeShortcutTab(shortcutId, intentUrl, shortcutTargetUrl)
+            } else if (newTabIncognito != null) {
                 restoreTabs()
                 openNewTab(isIncognito = newTabIncognito)
             } else if (!intentUrl.isNullOrEmpty()) {
@@ -407,9 +419,23 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
                     openNewTab(isIncognito = false, url = getHomepageUrl(false))
                 }
             }
+            searchAction?.let(::runSearchAction)
+            startupTabsPending = false
+            if (!isWebApp) resumeBrowserTabs()
+            updateTabCount()
         }
-        searchAction?.let(::runSearchAction)
         setupBackPressedDispatcher()
+    }
+
+    private fun runAfterFirstFrame(block: () -> Unit) {
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                decor.viewTreeObserver.removeOnPreDrawListener(this)
+                decor.post { block() }
+                return true
+            }
+        })
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -508,8 +534,8 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         refreshBackgroundPlaybackVisibility()
         applyVideoTakeoverSettings()
         syncFramelessShortcuts()
-        if (!isWebApp) resumeBrowserTabs()
-        updateTabCount()
+        if (!isWebApp && !startupTabsPending) resumeBrowserTabs()
+        if (!startupTabsPending) updateTabCount()
         if (::swipeRefreshView.isInitialized) updateSwipeRefreshColors(uiState.isIncognito)
         resetBars()
         uiState.homepageRefresh++

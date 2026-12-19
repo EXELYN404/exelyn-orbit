@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Statusleiste und Navigationsleiste ausblenden</string>
     <string name="shortcut_override_screen_on_title">Bildschirm anlassen</string>
     <string name="shortcut_override_screen_on_summary">Der Bildschirm bleibt an, solange diese Verknüpfung geöffnet ist</string>
-    <string name="shortcut_override_splash_title">Startbildschirm</string>
-    <string name="shortcut_override_splash_summary">Symbol und Name anzeigen, während die Seite lädt</string>
     <string name="shortcut_override_open_at_start_title">Immer die Startseite öffnen</string>
     <string name="shortcut_override_open_at_start_summary">Jedes Mal die Adresse der Verknüpfung öffnen statt der zuletzt angesehenen Seite</string>
     <string name="shortcut_override_capture_links_title">Passende Links hier öffnen</string>

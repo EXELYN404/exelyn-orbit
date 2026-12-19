@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">隐藏状态栏和导航栏</string>
     <string name="shortcut_override_screen_on_title">保持屏幕常亮</string>
     <string name="shortcut_override_screen_on_summary">此快捷方式打开时屏幕保持常亮</string>
-    <string name="shortcut_override_splash_title">启动画面</string>
-    <string name="shortcut_override_splash_summary">页面加载时显示图标和名称</string>
     <string name="shortcut_override_open_at_start_title">始终打开起始页</string>
     <string name="shortcut_override_open_at_start_summary">每次都打开快捷方式的地址，而不是上次浏览的页面</string>
     <string name="shortcut_override_capture_links_title">在此打开匹配的链接</string>

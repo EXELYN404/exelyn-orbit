@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Sembunyikan status bar dan menu navigasi</string>
     <string name="shortcut_override_screen_on_title">Biarkan layar tetap menyala</string>
     <string name="shortcut_override_screen_on_summary">Layar tetap menyala selama pintasan ini terbuka</string>
-    <string name="shortcut_override_splash_title">Layar pembuka</string>
-    <string name="shortcut_override_splash_summary">Tampilkan ikon dan nama saat halaman dimuat</string>
     <string name="shortcut_override_open_at_start_title">Selalu buka halaman awal</string>
     <string name="shortcut_override_open_at_start_summary">Buka alamat pintasan setiap kali, bukan halaman terakhir yang Anda lihat</string>
     <string name="shortcut_override_capture_links_title">Buka link yang cocok di sini</string>

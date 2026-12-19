@@ -1,7 +1,6 @@
 package ai.exelyn.orbit.browser.delegates
 import ai.exelyn.orbit.browser.MainActivity
 
-import ai.exelyn.orbit.browser.ShortcutSplash
 import ai.exelyn.orbit.customtab.CustomTabActivity
 import ai.exelyn.orbit.profiles.WebProfiles
 import ai.exelyn.orbit.shortcuts.ShortcutCreator
@@ -77,9 +76,6 @@ internal fun MainActivity.openOrResumeShortcutTab(shortcutId: String, fallbackUr
     applyShortcutUserAgent(shortcutId, record?.overrides?.userAgent)
     if (shown != ShortcutTabsShown.OPENED && target != null) {
         tabManager.activeTab?.webView?.takeIf { it.url != target }?.loadUrl(target)
-    }
-    if (launched && record != null && record.overrides.splash && shown != ShortcutTabsShown.RESUMED) {
-        uiState.shortcutSplash = ShortcutSplash(record)
     }
 }
 

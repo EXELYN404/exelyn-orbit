@@ -30,7 +30,6 @@ data class ShortcutOverrides(
     val blockScreenshots: Boolean = false,
     val notificationChannel: Boolean = false,
     val captureLinks: Boolean = false,
-    val splash: Boolean = false,
     val quiverGuardOff: Boolean = false
 ) {
     fun toJson(): String {
@@ -51,7 +50,6 @@ data class ShortcutOverrides(
         if (blockScreenshots) json.put(KEY_BLOCK_SCREENSHOTS, true)
         if (notificationChannel) json.put(KEY_NOTIFICATION_CHANNEL, true)
         if (captureLinks) json.put(KEY_CAPTURE_LINKS, true)
-        if (splash) json.put(KEY_SPLASH, true)
         if (quiverGuardOff) json.put(KEY_QUIVER_GUARD_OFF, true)
         return json.toString()
     }
@@ -76,7 +74,6 @@ data class ShortcutOverrides(
         private const val KEY_BLOCK_SCREENSHOTS = "block_screenshots"
         private const val KEY_NOTIFICATION_CHANNEL = "notification_channel"
         private const val KEY_CAPTURE_LINKS = "capture_links"
-        private const val KEY_SPLASH = "splash"
         private const val KEY_QUIVER_GUARD_OFF = "quiver_guard_off"
 
         fun fromJson(text: String?): ShortcutOverrides {
@@ -100,7 +97,6 @@ data class ShortcutOverrides(
                 blockScreenshots = json.optBoolean(KEY_BLOCK_SCREENSHOTS),
                 notificationChannel = json.optBoolean(KEY_NOTIFICATION_CHANNEL),
                 captureLinks = json.optBoolean(KEY_CAPTURE_LINKS),
-                splash = json.optBoolean(KEY_SPLASH),
                 quiverGuardOff = json.optBoolean(KEY_QUIVER_GUARD_OFF)
             )
         }

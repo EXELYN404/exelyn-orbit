@@ -86,8 +86,6 @@
     <string name="shortcut_override_fullscreen_summary">Ẩn thanh trạng thái và thanh điều hướng</string>
     <string name="shortcut_override_screen_on_title">Giữ màn hình luôn sáng</string>
     <string name="shortcut_override_screen_on_summary">Màn hình luôn sáng khi lối tắt này đang mở</string>
-    <string name="shortcut_override_splash_title">Màn hình chờ</string>
-    <string name="shortcut_override_splash_summary">Hiện biểu tượng và tên trong lúc trang đang tải</string>
     <string name="shortcut_override_open_at_start_title">Luôn mở trang bắt đầu</string>
     <string name="shortcut_override_open_at_start_summary">Mỗi lần đều mở địa chỉ của lối tắt thay vì trang bạn xem gần nhất</string>
     <string name="shortcut_override_capture_links_title">Mở liên kết khớp tại đây</string>
