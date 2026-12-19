@@ -1,3 +1,4 @@
+window.__orbitDesktopMode = true;
 (function() {
     try {
         Object.defineProperty(navigator, 'maxTouchPoints', {

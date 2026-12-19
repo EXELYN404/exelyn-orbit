@@ -102,7 +102,8 @@ internal data class SiteInfoRequest(
     val certificate: SiteInfoCertificate?,
     val permissions: List<SiteInfoPermission>,
     val canManageCookies: Boolean,
-    val isIncognito: Boolean = false
+    val isIncognito: Boolean = false,
+    val pageInfo: String? = null
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,6 +143,10 @@ internal fun SiteInfoSheet(
                 SiteInfoHeader(request)
                 Spacer(Modifier.height(16.dp))
                 ConnectionCard(request)
+                request.pageInfo?.takeIf { it.isNotBlank() }?.let { info ->
+                    Spacer(Modifier.height(12.dp))
+                    PageInfoCard(info)
+                }
                 Spacer(Modifier.height(12.dp))
                 PermissionsCard(request, onPermissionChange, onResetPermissions)
                 Spacer(Modifier.height(12.dp))
@@ -309,6 +314,28 @@ private fun ConnectionCard(request: SiteInfoRequest) {
                     if (certificate.validUntil > 0L) CertificateField(stringResource(R.string.site_info_valid_until), dateFormat.format(Date(certificate.validUntil)))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PageInfoCard(info: String) {
+    val colors = LocalOrbitColors.current
+    SiteInfoCard {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Text(
+                stringResource(R.string.menu_page_info),
+                color = colors.primary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                info,
+                color = colors.secondaryText,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
+                modifier = Modifier.padding(top = 6.dp)
+            )
         }
     }
 }

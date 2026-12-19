@@ -307,13 +307,11 @@ internal fun MainActivity.buildUserAgent(): String = userAgentFor(desktopMode.en
 internal fun Context.userAgentFor(desktop: Boolean): String {
     val defaultUA = WebSettings.getDefaultUserAgent(this)
     val chromeVersion = Regex("Chrome/([\\d.]+)").find(defaultUA)?.groupValues?.get(1) ?: "134.0.0.0"
-    return when {
-        desktop ->
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + chromeVersion + " Safari/537.36"
-        PreferenceManager.getDefaultSharedPreferences(this).getBoolean("custom_user_agent", true) -> GenericUserAgent.mobile(defaultUA)
-        else ->
-            defaultUA
+    if (desktop) {
+        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromeVersion Safari/537.36"
     }
+    val useGeneric = PreferenceManager.getDefaultSharedPreferences(this).getBoolean("custom_user_agent", true)
+    return GenericUserAgent.mobileOrGeneric(defaultUA, useGeneric)
 }
 
 internal fun MainActivity.applyWebAccessibilityToAllTabs() {
