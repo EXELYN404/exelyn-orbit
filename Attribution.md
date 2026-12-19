@@ -1,6 +1,12 @@
 # Attribution
 
-This document lists all third-party libraries, icons, assets, and acknowledgments used in Clint Browser.
+Exelyn Orbit is a modified fork of the GPLv3 Android browser published at
+[github.com/jhaiian/ClintBrowser](https://github.com/jhaiian/ClintBrowser).
+The upstream source, authors, and contributors are credited here. Exelyn Orbit
+is presented by EXELYN and is not affiliated with the upstream maintainer.
+
+
+This document lists all third-party libraries, icons, assets, and acknowledgments used in Exelyn Orbit.
 
 ---
 
@@ -193,7 +199,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## Acknowledgments
 
 ### Download System — Inspired by 1DM
-The download management system in Clint Browser drew inspiration from the design and user experience of [1DM (1 Download Manager)](https://play.google.com/store/apps/details?id=idm.internet.download.manager) by Innobyte. Special credit to the 1DM team for their excellent download management approach, which influenced Clint's download features.
+The download management system in Exelyn Orbit drew inspiration from the design and user experience of [1DM (1 Download Manager)](https://play.google.com/store/apps/details?id=idm.internet.download.manager) by Innobyte. Special credit to the 1DM team for their excellent download management approach, which influenced Exelyn Orbit's download features.
 
 ### Theme — Inspired by ytdlnis
-The theming system in Clint Browser drew inspiration from [ytdlnis](https://github.com/deniscerri/ytdlnis) by Denis Cerri. Special credit to the ytdlnis project for its theme design and approach, which influenced Clint's look and feel.
+The theming system in Exelyn Orbit drew inspiration from [ytdlnis](https://github.com/deniscerri/ytdlnis) by Denis Cerri. Special credit to the ytdlnis project for its theme design and approach, which influenced Exelyn Orbit's look and feel.

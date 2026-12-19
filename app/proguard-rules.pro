@@ -1,4 +1,4 @@
--keep class com.jhaiian.clint.** { *; }
+-keep class ai.exelyn.orbit.** { *; }
 -keepattributes SourceFile,LineNumberTable
 -keep class android.webkit.** { *; }
 -dontwarn okhttp3.**

@@ -19,7 +19,7 @@ val buildAbis = onlyAbi?.let { listOf(it) } ?: allAbis
 val skipMinify = providers.gradleProperty("skipMinify").isPresent
 
 android {
-    namespace = "com.jhaiian.clint"
+    namespace = "ai.exelyn.orbit"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -27,11 +27,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.jhaiian.clint"
+        applicationId = "ai.exelyn.orbit"
         minSdk = 26
         targetSdk = 37
-        versionCode = 51
-        versionName = "v1.3.0"
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     val hasSigningConfig = localProperties.getProperty("signingConfig.storePassword") != null

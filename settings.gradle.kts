@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ClintBrowser"
+rootProject.name = "ExelynOrbit"
 include(":app")

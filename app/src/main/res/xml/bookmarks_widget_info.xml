@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:configure="com.jhaiian.clint.widget.BookmarksWidgetConfigActivity"
+    android:configure="ai.exelyn.orbit.widget.BookmarksWidgetConfigActivity"
     android:description="@string/bookmarks_widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="250dp"
