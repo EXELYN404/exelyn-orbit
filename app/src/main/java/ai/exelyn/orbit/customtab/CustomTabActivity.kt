@@ -239,7 +239,7 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
 
     private fun applyDesktopMode(view: OrbitWebView) {
         view.settings.userAgentString = userAgentFor(desktopMode.enabled)
-        WebAppearance.applyViewportMode(view.settings, desktopMode.enabled)
+        WebAppearance.applyViewportMode(view.settings)
         applyUserAgentMetadata(view, desktopMode.enabled)
         desktopScript?.remove()
         desktopScript = null

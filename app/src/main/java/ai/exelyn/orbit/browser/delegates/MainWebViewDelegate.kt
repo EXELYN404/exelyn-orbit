@@ -64,7 +64,7 @@ internal fun MainActivity.createWebView(isIncognito: Boolean, profileId: String 
     settings.builtInZoomControls = true
     settings.displayZoomControls = false
     // New tabs always start mobile; desktop mode is applied per URL once the tab knows where it goes.
-    WebAppearance.applyViewportMode(settings, false)
+    WebAppearance.applyViewportMode(settings)
     settings.mediaPlaybackRequiresUserGesture = DataSaverMode.isActive(prefs, DataSaverMode.DISABLE_AUTOPLAY)
     settings.allowFileAccess = false
     settings.allowContentAccess = false
@@ -459,7 +459,7 @@ internal fun MainActivity.removeDarkModeScript(tab: BrowserTab) {
 
 internal fun MainActivity.applyDesktopModeToTab(tab: BrowserTab, desktop: Boolean = desktopMode.enabled) {
     tab.webView.settings.userAgentString = tab.webView.customUserAgent ?: userAgentFor(desktop)
-    WebAppearance.applyViewportMode(tab.webView.settings, desktop)
+    WebAppearance.applyViewportMode(tab.webView.settings)
     applyUserAgentMetadata(tab.webView, tab.webView.desktopHintsFor(desktop))
     if (desktop) addDesktopScript(tab) else removeDesktopScript(tab)
     tab.webView.appliedDesktopMode = desktop
