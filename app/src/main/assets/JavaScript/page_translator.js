@@ -1,5 +1,5 @@
 (function () {
-  if (window.top !== window || window.__clintTranslate) return;
+  if (window.top !== window || window.__orbitTranslate) return;
 
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, VAR: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, SVG: 1, MATH: 1, CANVAS: 1, VIDEO: 1, AUDIO: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, HEAD: 1, TITLE: 1 };
   var INLINE_TAGS = { A: 1, ABBR: 1, B: 1, BDI: 1, BDO: 1, BR: 1, CITE: 1, DATA: 1, DEL: 1, DFN: 1, EM: 1, FONT: 1, I: 1, INS: 1, LABEL: 1, MARK: 1, Q: 1, S: 1, SMALL: 1, SPAN: 1, STRONG: 1, SUB: 1, SUP: 1, TIME: 1, U: 1, WBR: 1, BIG: 1, TT: 1, STRIKE: 1, NOBR: 1 };
@@ -9,7 +9,7 @@
   var MAX_BATCH_CHARS = 5000;
   var MAX_UNIT_CHARS = 8000;
 
-  var bridge = window.ClintTranslateBridge;
+  var bridge = window.OrbitTranslateBridge;
   var session = null;
   var observer = null;
   var visibility = null;
@@ -156,7 +156,7 @@
     ATTRIBUTES.forEach(function (name) {
       var value = element.getAttribute(name);
       if (!value || !hasText(value)) return;
-      if (element.__clintAttrs && element.__clintAttrs[name] === value) return;
+      if (element.__orbitAttrs && element.__orbitAttrs[name] === value) return;
       queue.push({ kind: "attr", element: element, name: name, value: value });
     });
   }
@@ -299,7 +299,7 @@
       });
       attributeSnapshots.forEach(function (entry) {
         if (entry.element.getAttribute(entry.name) === entry.translated) entry.element.setAttribute(entry.name, entry.original);
-        if (entry.element.__clintAttrs) delete entry.element.__clintAttrs[entry.name];
+        if (entry.element.__orbitAttrs) delete entry.element.__orbitAttrs[entry.name];
       });
       if (titleSnapshot !== null) document.title = titleSnapshot;
     });
@@ -336,7 +336,7 @@
     return out;
   }
 
-  window.__clintTranslate = {
+  window.__orbitTranslate = {
     detect: function () {
       var html = document.documentElement;
       var lang = html.getAttribute("lang") || html.getAttribute("xml:lang") || "";
@@ -382,8 +382,8 @@
             } else if (item.kind === "attr") {
               if (item.element.getAttribute(item.name) !== item.value) return;
               attributeSnapshots.push({ element: item.element, name: item.name, original: item.value, translated: result });
-              item.element.__clintAttrs = item.element.__clintAttrs || {};
-              item.element.__clintAttrs[item.name] = result;
+              item.element.__orbitAttrs = item.element.__orbitAttrs || {};
+              item.element.__orbitAttrs[item.name] = result;
               item.element.setAttribute(item.name, result);
             } else if (item.kind === "title") {
               document.title = result;

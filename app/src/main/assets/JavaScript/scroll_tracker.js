@@ -1,6 +1,6 @@
 (function() {
-    if (window.__clintTracked) return;
-    window.__clintTracked = true;
+    if (window.__orbitTracked) return;
+    window.__orbitTracked = true;
 
     var root = document.scrollingElement || document.documentElement;
 

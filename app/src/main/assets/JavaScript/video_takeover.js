@@ -1,6 +1,6 @@
 (function () {
-  if (window.__clintVt) return;
-  var B = window.ClintVideoBridge;
+  if (window.__orbitVt) return;
+  var B = window.OrbitVideoBridge;
   if (!B) return;
   var isTop = window === window.top;
   var TAKE_SITE = true;
@@ -9,17 +9,17 @@
   var want = "play", resumeTimer = 0;
   var nativePlay = HTMLMediaElement.prototype.play;
   var nativePause = HTMLMediaElement.prototype.pause;
-  var CSS = "video[data-clint-vt]{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;transform:none!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important;visibility:visible!important;opacity:1!important}" +
-    "video[data-clint-vt=fill]{object-fit:fill!important}" +
-    "video[data-clint-vt=cover]{object-fit:cover!important}" +
-    "video[data-clint-vt=none]{object-fit:none!important}" +
-    "video[data-clint-vt=r169]{object-fit:fill!important;padding:max(0px,calc((var(--cvt-h,100vh) - var(--cvt-w,100vw) * 0.5625)/2)) max(0px,calc((var(--cvt-w,100vw) - var(--cvt-h,100vh) * 1.7778)/2))!important}" +
-    "video[data-clint-vt=r43]{object-fit:fill!important;padding:max(0px,calc((var(--cvt-h,100vh) - var(--cvt-w,100vw) * 0.75)/2)) max(0px,calc((var(--cvt-w,100vw) - var(--cvt-h,100vh) * 1.3333)/2))!important}" +
-    "html[data-clint-vt-pin] video[data-clint-vt]{left:var(--cvt-l,0px)!important;top:var(--cvt-t,0px)!important;width:var(--cvt-w,100%)!important;height:var(--cvt-h,100%)!important;right:auto!important;bottom:auto!important}" +
-    "html[data-clint-vt-pin],html[data-clint-vt-pin] body{background:#000!important}" +
-    "html[data-clint-vt-solo] *{visibility:hidden!important}" +
-    "html[data-clint-vt-solo] video[data-clint-vt]{visibility:visible!important}" +
-    "[data-clint-vt-anc]{transform:none!important;translate:none!important;scale:none!important;rotate:none!important;filter:none!important;backdrop-filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;content-visibility:visible!important;clip-path:none!important;mask:none!important}";
+  var CSS = "video[data-orbit-vt]{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;transform:none!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important;visibility:visible!important;opacity:1!important}" +
+    "video[data-orbit-vt=fill]{object-fit:fill!important}" +
+    "video[data-orbit-vt=cover]{object-fit:cover!important}" +
+    "video[data-orbit-vt=none]{object-fit:none!important}" +
+    "video[data-orbit-vt=r169]{object-fit:fill!important;padding:max(0px,calc((var(--cvt-h,100vh) - var(--cvt-w,100vw) * 0.5625)/2)) max(0px,calc((var(--cvt-w,100vw) - var(--cvt-h,100vh) * 1.7778)/2))!important}" +
+    "video[data-orbit-vt=r43]{object-fit:fill!important;padding:max(0px,calc((var(--cvt-h,100vh) - var(--cvt-w,100vw) * 0.75)/2)) max(0px,calc((var(--cvt-w,100vw) - var(--cvt-h,100vh) * 1.3333)/2))!important}" +
+    "html[data-orbit-vt-pin] video[data-orbit-vt]{left:var(--cvt-l,0px)!important;top:var(--cvt-t,0px)!important;width:var(--cvt-w,100%)!important;height:var(--cvt-h,100%)!important;right:auto!important;bottom:auto!important}" +
+    "html[data-orbit-vt-pin],html[data-orbit-vt-pin] body{background:#000!important}" +
+    "html[data-orbit-vt-solo] *{visibility:hidden!important}" +
+    "html[data-orbit-vt-solo] video[data-orbit-vt]{visibility:visible!important}" +
+    "[data-orbit-vt-anc]{transform:none!important;translate:none!important;scale:none!important;rotate:none!important;filter:none!important;backdrop-filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;content-visibility:visible!important;clip-path:none!important;mask:none!important}";
   var sheet = null, styleEl = null;
   var blur = null;
   var subs = new WeakMap();
@@ -261,9 +261,9 @@
         return nativePause.apply(this, arguments);
       };
     } catch (e) {}
-    v.setAttribute("data-clint-vt", fit);
+    v.setAttribute("data-orbit-vt", fit);
     markAncestors(v, true);
-    document.documentElement.setAttribute("data-clint-vt-solo", "");
+    document.documentElement.setAttribute("data-orbit-vt-solo", "");
     blockExit(true);
     timer = setInterval(push, 500);
     push();
@@ -279,9 +279,9 @@
     clearTimeout(resumeTimer);
     try { delete v.pause; } catch (e) {}
     blockExit(false);
-    v.removeAttribute("data-clint-vt");
+    v.removeAttribute("data-orbit-vt");
     markAncestors(v, false);
-    document.documentElement.removeAttribute("data-clint-vt-solo");
+    document.documentElement.removeAttribute("data-orbit-vt-solo");
     v.controls = saved.controls;
     if (!silent) call("detached", rid);
     schedule();
@@ -312,8 +312,8 @@
 
   function markAncestors(v, on) {
     for (var el = v.parentElement; el && el !== document.documentElement; el = el.parentElement) {
-      if (on) el.setAttribute("data-clint-vt-anc", "");
-      else el.removeAttribute("data-clint-vt-anc");
+      if (on) el.setAttribute("data-orbit-vt-anc", "");
+      else el.removeAttribute("data-orbit-vt-anc");
     }
   }
 
@@ -334,7 +334,7 @@
     pinned = true;
     attach(v);
     fitPin();
-    document.documentElement.setAttribute("data-clint-vt-pin", "");
+    document.documentElement.setAttribute("data-orbit-vt-pin", "");
     push();
   }
 
@@ -342,7 +342,7 @@
     pinned = false;
     lastAct = null;
     for (var i = 0; i < 4; i++) document.documentElement.style.removeProperty(PIN_VARS[i]);
-    document.documentElement.removeAttribute("data-clint-vt-pin");
+    document.documentElement.removeAttribute("data-orbit-vt-pin");
     if (!fsEl()) detach(true);
   }
 
@@ -361,7 +361,7 @@
       else if (c === "seek") v.currentTime = Math.max(0, x);
       else if (c === "skip") v.currentTime = Math.max(0, (v.currentTime || 0) + x);
       else if (c === "rate") v.playbackRate = x;
-      else if (c === "fit") { fit = String(x); v.setAttribute("data-clint-vt", fit); }
+      else if (c === "fit") { fit = String(x); v.setAttribute("data-orbit-vt", fit); }
       else if (c === "sub") {
         setOwnSub(v, null);
         pageSubs(v, x);
@@ -416,7 +416,7 @@
 
   function relay(name, args) {
     for (var i = 0; i < window.frames.length; i++) {
-      try { window.frames[i].postMessage({ __clintVtRun: name, a: args }, "*"); } catch (e) {}
+      try { window.frames[i].postMessage({ __orbitVtRun: name, a: args }, "*"); } catch (e) {}
     }
   }
 
@@ -431,10 +431,10 @@
   window.addEventListener("message", function (e) {
     var m = e.data;
     if (!m || typeof m !== "object" || e.source !== window.parent || window === window.parent) return;
-    if (typeof m.__clintVtRun !== "string" || !Object.prototype.hasOwnProperty.call(api, m.__clintVtRun)) return;
+    if (typeof m.__orbitVtRun !== "string" || !Object.prototype.hasOwnProperty.call(api, m.__orbitVtRun)) return;
     var args = Array.isArray(m.a) ? m.a : [];
-    api[m.__clintVtRun].apply(null, args);
-    relay(m.__clintVtRun, args);
+    api[m.__orbitVtRun].apply(null, args);
+    relay(m.__orbitVtRun, args);
   });
 
   function refresh() {
@@ -442,7 +442,7 @@
     schedule();
   }
 
-  window.__clintVt = { enter: enter, cmd: exposed("cmd"), pin: exposed("pin"), release: exposed("release"), refresh: refresh };
+  window.__orbitVt = { enter: enter, cmd: exposed("cmd"), pin: exposed("pin"), release: exposed("release"), refresh: refresh };
   if (fsEl() && TAKE_SITE) attach();
   schedule();
 })();

@@ -1,7 +1,7 @@
 (function() {
     if (window.top !== window) return;
-    if (window.__clintColorPickerInit) return;
-    window.__clintColorPickerInit = true;
+    if (window.__orbitColorPickerInit) return;
+    window.__orbitColorPickerInit = true;
 
     var nextId = 1;
     var current = null;
@@ -43,7 +43,7 @@
         };
     }
 
-    window.__clintApplyColor = function(id, value) {
+    window.__orbitApplyColor = function(id, value) {
         if (!current || current.id !== id) return;
         var input = current.input;
         current = null;

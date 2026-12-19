@@ -1,6 +1,6 @@
 (function() {
-    if (window.__clintBlobUrlKeeperInstalled) return;
-    window.__clintBlobUrlKeeperInstalled = true;
+    if (window.__orbitBlobUrlKeeperInstalled) return;
+    window.__orbitBlobUrlKeeperInstalled = true;
     var revoke = URL.revokeObjectURL;
     if (typeof revoke !== 'function') return;
     URL.revokeObjectURL = function(url) {
