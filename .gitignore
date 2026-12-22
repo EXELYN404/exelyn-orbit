@@ -12,4 +12,7 @@ captures/
 *.keystore
 
 # Local agent memory
-.openhands/
+.agent-memory/
+
+# Rust build output
+native/quiverguard-jni/target/
