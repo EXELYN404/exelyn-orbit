@@ -1,5 +1,6 @@
 package ai.exelyn.orbit.browser.delegates
 import ai.exelyn.orbit.browser.find.findSuggestionFor
+import ai.exelyn.orbit.browser.lyn.LynCore
 import ai.exelyn.orbit.browser.home.isOrbitHomeUrl
 import ai.exelyn.orbit.browser.webview.WebAppearance
 import ai.exelyn.orbit.browser.*
@@ -270,7 +271,7 @@ internal fun MainActivity.onSuggestionChosen(query: String) {
 }
 
 private fun MainActivity.setAddressBarText(formatted: String, isBottom: Boolean) {
-    val secure = formatted.startsWith("https://")
+    val secure = LynCore.isSecureUrl(formatted) ?: formatted.startsWith("https://")
     if (isBottom) {
         uiState.addressBarTextBottom = formatted
         uiState.addressBarSecureBottom = secure
@@ -340,6 +341,12 @@ internal fun MainActivity.loadUrl(input: String) {
 
 internal fun MainActivity.formatUrl(input: String): String {
     val t = input.trim()
+    if (t.isEmpty()) return getSearchQueryUrl(t)
+    return LynCore.normalizeUrl(t, getSearchQueryUrl(t)) ?: legacyFormatUrl(t)
+}
+
+// Kept as the fallback when the Lyn core library is unavailable.
+private fun MainActivity.legacyFormatUrl(t: String): String {
     return when {
         t.startsWith("http://") || t.startsWith("https://") -> t
         t.contains(".") && !t.contains(" ") -> {

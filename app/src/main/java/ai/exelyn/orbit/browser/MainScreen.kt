@@ -168,6 +168,14 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
     }
 
     val framelessThemeColor = state.framelessThemeColor
+    val translateBarVisible = !state.isFullscreen && !state.isHomePage && !state.searchOverlayOpen && !tabSwitcherOpen && state.translateBarRequest != null
+    val translateBarGapPx = with(density) { 16.dp.roundToPx() }
+    LaunchedEffect(translateBarVisible) {
+        if (!translateBarVisible && state.translateBarInsetPx != 0) {
+            state.translateBarInsetPx = 0
+            activity.updateMainContentInsets()
+        }
+    }
     Box(modifier = Modifier.fillMaxSize().background(if (framelessThemeColor != null) Color(framelessThemeColor) else colors.surface)) {
 
         AndroidView(
@@ -176,7 +184,7 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
             update = { view ->
                 val findTop = if (state.find.open && state.find.barAtTop) state.find.barHeightPx else 0
                 val findBottom = if (state.find.open && !state.find.barAtTop) state.find.barHeightPx else 0
-                view.setPadding(0, state.contentPaddingTopPx + findTop, 0, maxOf(state.contentPaddingBottomPx, state.imeInsetPx) + findBottom)
+                view.setPadding(0, state.contentPaddingTopPx + findTop, 0, state.contentPaddingBottomPx + findBottom)
             }
         )
 
@@ -282,16 +290,23 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
 
         TranslateBar(
             request = state.translateBarRequest,
-            visible = !state.isFullscreen && !state.searchOverlayOpen && !tabSwitcherOpen,
+            visible = translateBarVisible,
             activeTabId = state.activeTabId,
             onTranslate = { view, from, to -> activity.translatePage(view, from, to) },
             onRestore = { view -> activity.restoreTranslatedPage(view) },
             onOpenSettings = { activity.openTranslationSettings() },
             onDismiss = { state.translateBarRequest = null },
+            onHeightChanged = { heightPx ->
+                val inset = if (translateBarVisible && heightPx > 0) heightPx + translateBarGapPx else 0
+                if (state.translateBarInsetPx != inset) {
+                    state.translateBarInsetPx = inset
+                    activity.updateMainContentInsets()
+                }
+            },
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(
-                    top = with(density) { state.contentPaddingTopPx.toDp() } + 8.dp,
+                    top = with(density) { state.chromeTopInsetPx.toDp() } + 8.dp,
                     start = 12.dp,
                     end = 12.dp
                 )

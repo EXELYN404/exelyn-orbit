@@ -24,9 +24,12 @@ object GenericUserAgent {
 
     // Desktop-class WebView UAs make sites serve desktop HTML. Keep a real UA only when it is
     // already mobile; otherwise use the generic mobile UA.
-    fun mobileOrGeneric(defaultUserAgent: String, useGeneric: Boolean): String =
-        if (useGeneric || !MOBILE_UA.containsMatchIn(defaultUserAgent)) mobile(defaultUserAgent)
-        else defaultUserAgent
+    fun mobileOrGeneric(defaultUserAgent: String, useGeneric: Boolean): String {
+        if (useGeneric || !MOBILE_UA.containsMatchIn(defaultUserAgent)) return mobile(defaultUserAgent)
+        return defaultUserAgent
+            .replace("; wv", "")
+            .replace(Regex("""Version/[\d.]+ """), "")
+    }
 
     fun resolve(context: Context): String {
         val defaultUserAgent = WebSettings.getDefaultUserAgent(context)

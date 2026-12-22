@@ -29,7 +29,7 @@ private const val DEFAULT_DO_NOT_TRACK = true
 private const val PREF_BLOCK_THIRD_PARTY_COOKIES = "block_third_party_cookies"
 private const val PREF_CUSTOM_USER_AGENT = "custom_user_agent"
 private const val PREF_HTTPS_ONLY = "https_only"
-private const val DEFAULT_BLOCK_THIRD_PARTY_COOKIES = true
+private const val DEFAULT_BLOCK_THIRD_PARTY_COOKIES = false
 private const val DEFAULT_CUSTOM_USER_AGENT = true
 private const val DEFAULT_HTTPS_ONLY = true
 

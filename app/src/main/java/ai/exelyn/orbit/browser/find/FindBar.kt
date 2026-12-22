@@ -119,7 +119,7 @@ internal fun FindBar(activity: MainActivity, state: MainUiState, tabSwitcherOpen
     }
 
     val topBasePx = state.contentPaddingTopPx
-    val bottomBasePx = maxOf(state.contentPaddingBottomPx, state.imeInsetPx)
+    val bottomBasePx = state.contentPaddingBottomPx
     val barHeightDp = with(density) { find.barHeightPx.toDp() }
     val topDp = with(density) { topBasePx.toDp() }
     val bottomDp = with(density) { bottomBasePx.toDp() }

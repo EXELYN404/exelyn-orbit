@@ -44,6 +44,7 @@ import ai.exelyn.orbit.browser.searchEngineFor
 import ai.exelyn.orbit.browser.searchHomeUrlFor
 import ai.exelyn.orbit.browser.searchQueryUrlFor
 import ai.exelyn.orbit.browser.video.VideoTakeoverBridge
+import ai.exelyn.orbit.browser.lyn.LynCore
 import ai.exelyn.orbit.browser.webview.PageScriptGuard
 import ai.exelyn.orbit.browser.webview.WebAccessibility
 import ai.exelyn.orbit.mediacapture.MediaCapturePrefs
@@ -54,10 +55,16 @@ internal fun MainActivity.createWebView(isIncognito: Boolean, profileId: String 
     val webView = OrbitWebView(WebAppearance.trackedContentContext(this, prefs, webFollowsAppTheme))
     webView.incognitoTab = isIncognito
     webView.findRequestHandler = { text -> if (tabManager.activeTab?.webView === webView) openFind(text) }
-    if (!isIncognito) WebProfiles.bind(webView, profileId)
+    if (!isIncognito) WebProfiles.bind(webView, profileId) else WebProfiles.bind(webView, WebProfiles.incognitoProfileId())
     val settings = webView.settings
     settings.javaScriptEnabled = prefs.getBoolean("javascript_enabled", true)
-    settings.domStorageEnabled = !isIncognito
+    settings.domStorageEnabled = true
+    settings.databaseEnabled = true
+    settings.javaScriptCanOpenWindowsAutomatically = true
+    settings.loadsImagesAutomatically = true
+    settings.blockNetworkImage = false
+    settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+    settings.setGeolocationEnabled(true)
     settings.cacheMode = if (isIncognito) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
     settings.setSupportZoom(true)
     settings.setSupportMultipleWindows(true)
@@ -74,13 +81,14 @@ internal fun MainActivity.createWebView(isIncognito: Boolean, profileId: String 
     if (!isIncognito && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
         WebSettingsCompat.setWebAuthenticationSupport(settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_APP)
     }
-    if (isIncognito) {
-        CookieManager.getInstance().setAcceptCookie(false)
-    } else {
-        val cookieManager = WebProfiles.cookieManagerFor(webView)
-        cookieManager.setAcceptCookie(true)
-        cookieManager.setAcceptThirdPartyCookies(webView, !prefs.getBoolean("block_third_party_cookies", true))
-    }
+    // Cookies stay enabled for every tab. Incognito isolation comes from its own WebView
+    // profile, not from disabling the shared cookie store, which used to break background tabs.
+    val cookieManager = WebProfiles.cookieManagerFor(webView)
+    cookieManager.setAcceptCookie(true)
+    cookieManager.setAcceptThirdPartyCookies(
+        webView,
+        isIncognito || !prefs.getBoolean("block_third_party_cookies", false)
+    )
     OrbitAutofill.apply(webView, isIncognito, prefs.getBoolean(OrbitAutofill.PREF_AUTOFILL_ENABLED, OrbitAutofill.DEFAULT_AUTOFILL_ENABLED))
     webView.addJavascriptInterface(NestedScrollBridge(), "NestedScrollBridge")
     webView.addJavascriptInterface(VideoTakeoverBridge(this, webView), "OrbitVideoBridge")
@@ -306,6 +314,8 @@ internal fun MainActivity.buildUserAgent(): String = userAgentFor(desktopMode.en
 
 internal fun Context.userAgentFor(desktop: Boolean): String {
     val defaultUA = WebSettings.getDefaultUserAgent(this)
+    val resolved = LynCore.resolveUserAgent(defaultUA, desktop)
+    if (resolved != null) return resolved
     val chromeVersion = Regex("Chrome/([\\d.]+)").find(defaultUA)?.groupValues?.get(1) ?: "134.0.0.0"
     if (desktop) {
         return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromeVersion Safari/537.36"
@@ -353,9 +363,11 @@ internal fun MainActivity.applyJavaScript() {
 }
 
 internal fun MainActivity.applyCookiePolicy() {
-    val blockThirdParty = prefs.getBoolean("block_third_party_cookies", true)
+    val blockThirdParty = prefs.getBoolean("block_third_party_cookies", false)
     tabManager.tabs.forEach { tab ->
-        if (!tab.isIncognito) WebProfiles.cookieManagerFor(tab.webView).setAcceptThirdPartyCookies(tab.webView, !blockThirdParty)
+        val cookieManager = WebProfiles.cookieManagerFor(tab.webView)
+        cookieManager.setAcceptCookie(true)
+        cookieManager.setAcceptThirdPartyCookies(tab.webView, tab.isIncognito || !blockThirdParty)
     }
     tabManager.activeTab?.webView?.reload()
 }

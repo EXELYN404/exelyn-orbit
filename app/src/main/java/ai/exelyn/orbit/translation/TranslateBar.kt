@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -100,6 +101,7 @@ internal fun TranslateBar(
     onRestore: (OrbitWebView) -> Unit,
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
+    onHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var lastRequest by remember { mutableStateOf(request) }
@@ -124,7 +126,8 @@ internal fun TranslateBar(
                 onTranslate = onTranslate,
                 onRestore = onRestore,
                 onOpenSettings = onOpenSettings,
-                onDismiss = onDismiss
+                onDismiss = onDismiss,
+                onHeightChanged = onHeightChanged
             )
         }
     }
@@ -137,7 +140,8 @@ private fun TranslateBarContent(
     onTranslate: (OrbitWebView, String, String) -> Unit,
     onRestore: (OrbitWebView) -> Unit,
     onOpenSettings: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onHeightChanged: (Int) -> Unit
 ) {
     val colors = LocalOrbitColors.current
     val context = LocalContext.current
@@ -253,6 +257,7 @@ private fun TranslateBarContent(
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = TranslateBarMaxWidth)
+            .onSizeChanged { onHeightChanged(it.height) }
             .graphicsLayer {
                 translationY = dragOffset
                 alpha = 1f - (-dragOffset / (dismissThresholdPx * 2f)).coerceIn(0f, 0.6f)

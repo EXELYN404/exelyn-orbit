@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebSettings
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
@@ -97,6 +98,7 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
     private var darkScript: ScriptHandler? = null
     private var appliedDark: Boolean? = null
     private var webView: OrbitWebView? = null
+    private var lastRendererRecoveryMs = 0L
     private var pageTitle by mutableStateOf("")
     private var pageUrl by mutableStateOf("")
     private var fullscreenView by mutableStateOf<View?>(null)
@@ -134,6 +136,11 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         view.settings.apply {
             javaScriptEnabled = prefs.getBoolean("javascript_enabled", true)
             domStorageEnabled = true
+            databaseEnabled = true
+            javaScriptCanOpenWindowsAutomatically = true
+            loadsImagesAutomatically = true
+            blockNetworkImage = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             allowFileAccess = false
             allowContentAccess = false
             setSupportZoom(true)
@@ -150,7 +157,7 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         WebAccessibility.apply(this, view)
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
-            setAcceptThirdPartyCookies(view, !prefs.getBoolean("block_third_party_cookies", true))
+            setAcceptThirdPartyCookies(view, !prefs.getBoolean("block_third_party_cookies", false))
         }
         QuiverGuardWebIntegration.attach(this, view) { "custom_tab" }
         view.webViewClient = OrbitWebViewClient(
@@ -164,7 +171,17 @@ class CustomTabActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
             },
             onTabUrlUpdatedCallback = { _, url -> pageUrl = url },
             getDesktopHeaders = { if (desktopMode.enabled) desktopClientHints() else null },
-            getTabId = { "custom_tab" }
+            getTabId = { "custom_tab" },
+            onRendererGone = { _, _ ->
+                // Rebuild once; a renderer that keeps dying should not loop the activity.
+                val now = System.currentTimeMillis()
+                if (now - lastRendererRecoveryMs > 20_000L) {
+                    lastRendererRecoveryMs = now
+                    recreate()
+                } else {
+                    finish()
+                }
+            }
         )
         view.webChromeClient = OrbitWebChromeClient(
             onTitleChanged = { pageTitle = it },
