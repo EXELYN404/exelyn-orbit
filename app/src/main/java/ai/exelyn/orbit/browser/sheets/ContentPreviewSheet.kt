@@ -182,7 +182,8 @@ internal fun ContentPreviewSheet(request: ContentPreviewRequest, activity: MainA
                     onTitleChanged = { titleText = it },
                     onUrlChanged = { urlText = it },
                     onImageLongPress = { nestedImageRequest = it },
-                    onPreviewLinkLongPress = { nestedPreviewLinkRequest = it }
+                    onPreviewLinkLongPress = { nestedPreviewLinkRequest = it },
+                    onRendererGone = onDismiss
                 )
             }
         }
@@ -208,7 +209,8 @@ private fun PreviewWebView(
     onTitleChanged: (String) -> Unit,
     onUrlChanged: (String) -> Unit,
     onImageLongPress: (ImageLongPressRequest) -> Unit,
-    onPreviewLinkLongPress: (PreviewLinkLongPressRequest) -> Unit
+    onPreviewLinkLongPress: (PreviewLinkLongPressRequest) -> Unit,
+    onRendererGone: () -> Unit
 ) {
 
     CompositionLocalProvider(LocalOverscrollFactory provides null) {
@@ -257,6 +259,7 @@ private fun PreviewWebView(
                     wv.webViewClient = OrbitWebViewClient(
                         prefs = prefs,
                         isActive = { true },
+                        onRendererGone = { _, _ -> onRendererGone() },
                         onPageFinishedCallback = { pageUrl ->
                             if (request.isPage) {
                                 val pageTitle = wv.title

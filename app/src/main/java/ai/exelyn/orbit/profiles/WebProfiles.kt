@@ -17,6 +17,7 @@ enum class ProfileDeleteResult { DELETED, IN_USE }
 object WebProfiles {
 
     const val DEFAULT_ID = "default"
+    const val INCOGNITO_ID = "orbit-incognito"
     const val PROFILE_HEADER = "X-Orbit-Profile"
 
     private val tabProfiles = ConcurrentHashMap<String, String>()
@@ -50,6 +51,13 @@ object WebProfiles {
 
     fun registerTab(tabId: String, profileId: String) {
         if (profileId == DEFAULT_ID) tabProfiles.remove(tabId) else tabProfiles[tabId] = profileId
+    }
+
+    fun incognitoProfileId(): String = if (isSupported()) INCOGNITO_ID else DEFAULT_ID
+
+    fun clearIncognitoData() {
+        if (!isSupported()) return
+        ignoreErrors { clearData(INCOGNITO_ID) }
     }
 
     fun unregisterTab(tabId: String) {

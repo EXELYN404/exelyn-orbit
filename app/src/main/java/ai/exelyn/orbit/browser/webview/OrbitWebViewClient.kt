@@ -1,4 +1,5 @@
 package ai.exelyn.orbit.browser.webview
+import ai.exelyn.orbit.browser.home.isOrbitHomeUrl
 import ai.exelyn.orbit.browser.home.serveOrbitHome
 import ai.exelyn.orbit.browser.home.CLINT_HOME_HOST
 
@@ -12,6 +13,7 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.webkit.HttpAuthHandler
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -21,6 +23,7 @@ import android.webkit.WebViewClient
 import ai.exelyn.orbit.R
 import ai.exelyn.orbit.browser.dialogs.HttpAuthRequest
 import ai.exelyn.orbit.browser.dialogs.HttpsOnlyRequest
+import ai.exelyn.orbit.browser.lyn.LynCore
 import ai.exelyn.orbit.browser.dialogs.SslWarningRequest
 import ai.exelyn.orbit.blocker.WebsiteBlocker
 import ai.exelyn.orbit.mediacapture.MediaCaptureDetector
@@ -63,7 +66,8 @@ class OrbitWebViewClient(
     private val onHttpsOnlyBlocked: (HttpsOnlyRequest) -> Unit = {},
     private val onQuiverGuardDocumentBlocked: (String) -> Unit = {},
     private val onLeaveLinkScope: (String) -> Boolean = { false },
-    private val bypassWebsiteBlocker: () -> Boolean = { false }
+    private val bypassWebsiteBlocker: () -> Boolean = { false },
+    private val onRendererGone: (WebView, RenderProcessGoneDetail) -> Unit = { _, _ -> }
 ) : WebViewClient() {
 
     private val allowedSslErrors = mutableSetOf<String>()
@@ -87,6 +91,7 @@ class OrbitWebViewClient(
 
     companion object {
         private const val COOLDOWN_MS = 4000L
+        private const val RETRY_DELAY_MS = 800L
         private const val BROWSER_PACKAGES_TTL_MS = 60_000L
         @Volatile private var browserPackagesCache: Set<String>? = null
         @Volatile private var browserPackagesCachedAt = 0L
@@ -113,9 +118,13 @@ class OrbitWebViewClient(
     fun upgradeForHttpsOnly(url: String): String {
         val uri = Uri.parse(url)
         if (!uri.scheme.equals("http", ignoreCase = true)) return url
-        if (!prefs.getBoolean("https_only", true)) return url
         val hostKey = uri.host?.lowercase() ?: return url
-        if (hostKey in allowedHttpHosts || hostKey == "localhost" || hostKey.contains(':') || ipv4Regex.matches(hostKey)) return url
+        val httpsOnly = prefs.getBoolean("https_only", true)
+        val contracted = LynCore.shouldUpgradeHttps(url, httpsOnly, hostKey in allowedHttpHosts)
+        val upgrade = contracted
+            ?: (httpsOnly && hostKey !in allowedHttpHosts && hostKey != "localhost" &&
+                !hostKey.contains(':') && !ipv4Regex.matches(hostKey))
+        if (!upgrade) return url
         val builder = uri.buildUpon().scheme("https")
         if (uri.port == 80) builder.encodedAuthority(uri.encodedAuthority?.removeSuffix(":80"))
         upgradedHostOrigins[hostKey] = url
@@ -157,6 +166,7 @@ class OrbitWebViewClient(
     }
 
     override fun onPageFinished(view: WebView, url: String) {
+        retryAttempts.clear()
         if (url.startsWith("https://", ignoreCase = true)) Uri.parse(url).host?.lowercase()?.let { upgradedHostOrigins.remove(it) }
         super.onPageFinished(view, url)
         cachedPageUrl = url
@@ -552,8 +562,15 @@ class OrbitWebViewClient(
         super.onReceivedError(view, request, error)
         if (!request.isForMainFrame) return
         val hostKey = request.url.host?.lowercase() ?: return
-        val origin = upgradedHostOrigins.remove(hostKey) ?: return
-        if (error.errorCode == WebViewClient.ERROR_HOST_LOOKUP) return
+        val origin = upgradedHostOrigins.remove(hostKey)
+        if (origin == null) {
+            retryMainFrameAfterTransientError(view, request, error)
+            return
+        }
+        if (error.errorCode == WebViewClient.ERROR_HOST_LOOKUP) {
+            retryMainFrameAfterTransientError(view, request, error)
+            return
+        }
         onHttpsOnlyBlocked(
             HttpsOnlyRequest(
                 host = hostKey,
@@ -565,6 +582,29 @@ class OrbitWebViewClient(
                 onCancel = {}
             )
         )
+    }
+
+    private val retryAttempts = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    private fun retryMainFrameAfterTransientError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+        val url = request.url.toString()
+        if (!url.startsWith("http")) return
+        if (isActive() && isOrbitHomeUrl(url)) return
+        val attempts = retryAttempts[url] ?: 0
+        if (!LynCore.shouldRetryMainFrame(error.errorCode, attempts)) {
+            retryAttempts.remove(url)
+            return
+        }
+        retryAttempts[url] = attempts + 1
+        view.postDelayed({
+            if (retryAttempts[url] == attempts + 1) view.loadUrl(url)
+        }, RETRY_DELAY_MS * (attempts + 1))
+    }
+
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        // A dead renderer leaves the WebView unusable, and returning false kills the app.
+        onRendererGone(view, detail)
+        return true
     }
 
     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {

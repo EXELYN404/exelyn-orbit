@@ -298,8 +298,16 @@ open class MainActivity : OrbitActivity(), OverlayHostActivity, SnackbarHostActi
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        webContainer = FrameLayout(this)
+        webContainer = FrameLayout(this).apply {
+            clipChildren = true
+            clipToPadding = true
+            elevation = 0f
+        }
         swipeRefreshView = OrbitSwipeRefreshLayout(this).apply {
+            // The WebView must never paint behind the floating chrome; the padding is the
+            // content viewport, so clipping to it keeps pages inside their measured area.
+            clipToPadding = true
+            clipChildren = true
             addView(webContainer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         fullscreenContainerView = FrameLayout(this)

@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.animation.DecelerateInterpolator
 import android.webkit.WebView
 import ai.exelyn.orbit.browser.MainActivity
+import ai.exelyn.orbit.browser.lyn.LynCore
 import ai.exelyn.orbit.browser.toolbar.BarHidePlan
 import ai.exelyn.orbit.browser.webview.OrbitWebView
 import ai.exelyn.orbit.browser.webview.loadJsAsset
@@ -51,6 +52,7 @@ internal fun MainActivity.updateMainContentInsets() {
     if (uiState.isFullscreen) {
         uiState.contentPaddingTopPx = 0
         uiState.contentPaddingBottomPx = 0
+        uiState.chromeTopInsetPx = 0
         swipeRefreshView.setPadding(0, 0, 0, 0)
         webContainer.translationY = 0f
         swipeRefreshView.isEnabled = false
@@ -59,17 +61,44 @@ internal fun MainActivity.updateMainContentInsets() {
     val contentBarHeight = (uiState.topBarFullHeightPx - uiState.statusBarInsetPx).coerceAtLeast(0)
     val topCollapsed = uiState.topBarFraction > 0f || uiState.topBarAnimating
     val bottomCollapsed = uiState.bottomBarFraction > 0f || uiState.bottomBarAnimating
-    val visibleTop = uiState.statusBarInsetPx + if (topCollapsed) 0 else contentBarHeight
-    val visibleBottom = maxOf(if (bottomCollapsed) 0 else uiState.bottomBarFullHeightPx, uiState.systemNavInsetPx)
+    val chromeTop = uiState.statusBarInsetPx + if (topCollapsed) 0 else contentBarHeight
+    val banner = uiState.translateBarInsetPx
+    val insets = LynCore.computeContentInsets(
+        statusBarPx = uiState.statusBarInsetPx,
+        topBarPx = contentBarHeight,
+        topCollapsed = topCollapsed,
+        bannerPx = banner,
+        bottomBarPx = uiState.bottomBarFullHeightPx,
+        bottomCollapsed = bottomCollapsed,
+        systemNavPx = uiState.systemNavInsetPx,
+        imePx = uiState.imeInsetPx,
+        findTopPx = 0,
+        findBottomPx = 0,
+        fullscreen = false
+    )
+    val visibleTop = insets?.topPx ?: (chromeTop + banner)
+    val visibleBottom = insets?.bottomPx
+        ?: maxOf(if (bottomCollapsed) 0 else uiState.bottomBarFullHeightPx, uiState.systemNavInsetPx, uiState.imeInsetPx)
+    uiState.chromeTopInsetPx = chromeTop
     uiState.contentPaddingTopPx = visibleTop
     uiState.contentPaddingBottomPx = visibleBottom
     val find = uiState.find
     val findTop = if (find.open && find.barAtTop) find.barHeightPx else 0
     val findBottom = if (find.open && !find.barAtTop) find.barHeightPx else 0
-    swipeRefreshView.setPadding(0, visibleTop + findTop, 0, maxOf(visibleBottom, uiState.imeInsetPx) + findBottom)
+    swipeRefreshView.setPadding(0, visibleTop + findTop, 0, visibleBottom + findBottom)
     webContainer.translationY = if (topCollapsed) (1f - uiState.topBarFraction) * contentBarHeight else 0f
     val plan = barHidePlan()
     swipeRefreshView.isEnabled = plan == null || hiddenFraction(plan) < 1f
+    logContentInsets(visibleTop, visibleBottom, chromeTop, banner)
+}
+
+private var lastInsetsLog: List<Int>? = null
+
+private fun logContentInsets(top: Int, bottom: Int, chrome: Int, banner: Int) {
+    val current = listOf(top, bottom, chrome, banner)
+    if (current == lastInsetsLog) return
+    lastInsetsLog = current
+    android.util.Log.d("OrbitInsets", "contentTop=$top contentBottom=$bottom chromeTop=$chrome banner=$banner")
 }
 
 internal fun MainActivity.showBars(animated: Boolean) = animateBars(0f, top = true, bottom = true, animated = animated)

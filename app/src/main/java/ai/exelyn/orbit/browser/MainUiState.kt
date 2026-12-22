@@ -121,6 +121,8 @@ internal class MainUiState(private val desktopMode: DesktopMode) {
 
     var contentPaddingTopPx by mutableIntStateOf(0)
     var contentPaddingBottomPx by mutableIntStateOf(0)
+    var chromeTopInsetPx by mutableIntStateOf(0)
+    var translateBarInsetPx by mutableIntStateOf(0)
     var imeInsetPx by mutableIntStateOf(0)
 
     var isFullscreen by mutableStateOf(false)

@@ -13,10 +13,10 @@ import ai.exelyn.orbit.tabs.TabThumbnailCache
 import ai.exelyn.orbit.browser.webview.OrbitAutofill
 import ai.exelyn.orbit.browser.webview.OrbitWebChromeClient
 import ai.exelyn.orbit.browser.webview.OrbitWebViewClient
+import ai.exelyn.orbit.browser.webview.OrbitWebView
 import ai.exelyn.orbit.browser.home.isOrbitHomeUrl
 import ai.exelyn.orbit.quiver.engine.BlockedRequestCounter
 import android.view.ViewGroup
-import android.webkit.CookieManager
 import androidx.lifecycle.Lifecycle
 import ai.exelyn.orbit.browser.webview.TabMediaControl
 import ai.exelyn.orbit.profiles.ActiveProfile
@@ -250,7 +250,7 @@ internal fun MainActivity.openNewTab(isIncognito: Boolean, url: String = getHome
     val opener = tabManager.find(openerTabId)
     val resolvedGroupId = groupId ?: opener?.takeIf { it.isIncognito == isIncognito && shortcutId == null }?.groupId
     val requestedProfile = when {
-        isIncognito -> WebProfiles.DEFAULT_ID
+        isIncognito -> WebProfiles.incognitoProfileId()
         profileId != null -> profileId
         else -> opener?.takeIf { !it.isIncognito }?.profileId ?: tabManager.activeProfileId
     }
@@ -263,6 +263,36 @@ internal fun MainActivity.openNewTab(isIncognito: Boolean, url: String = getHome
     bindTab(tab)
     activateTab(index)
     loadUrl(url)
+}
+
+internal fun MainActivity.onTabRendererGone(tabId: String, crashedView: OrbitWebView) {
+    val index = tabManager.indexOf(tabId)
+    if (index < 0) return
+    val tab = tabManager.tabs[index]
+    if (tab.webView !== crashedView) return
+    if (!tabManager.shouldRebuildAfterRendererCrash(tabId)) return
+    val target = tab.restorableUrl
+    val wasActive = tabManager.activeTab?.id == tabId
+    android.util.Log.w("OrbitRenderer", "renderer gone for tab $tabId, rebuilding at $target active=$wasActive")
+    (crashedView.parent as? ViewGroup)?.removeView(crashedView)
+    runCatching {
+        crashedView.stopLoading()
+        crashedView.webViewClient = android.webkit.WebViewClient()
+        crashedView.webChromeClient = null
+        crashedView.destroy()
+    }
+    val requestedProfile = if (tab.isIncognito) WebProfiles.incognitoProfileId() else WebProfiles.resolve(this, tab.profileId)
+    val rebuilt = tab.copy(webView = createWebView(tab.isIncognito, requestedProfile))
+    rebuilt.pendingUrl = target
+    tabManager.tabs[index] = rebuilt
+    bindTab(rebuilt)
+    if (wasActive) {
+        activateTab(index)
+    } else {
+        if (target != null) rebuilt.webView.loadUrl(target)
+        rebuilt.webView.onPause()
+        updateTabCount()
+    }
 }
 
 internal fun MainActivity.switchToTabMode(incognito: Boolean) {
@@ -313,13 +343,12 @@ internal fun MainActivity.attachActiveWebView() {
     uiState.activePage = tab.webView.pageState
     updateBookmarkIcon()
     BlockedRequestCounter.setActiveTab(tab.id)
-    if (tab.isIncognito) {
-        CookieManager.getInstance().setAcceptCookie(false)
-    } else {
-        val cookieManager = WebProfiles.cookieManagerFor(tab.webView)
-        cookieManager.setAcceptCookie(true)
-        cookieManager.setAcceptThirdPartyCookies(tab.webView, !prefs.getBoolean("block_third_party_cookies", true))
-    }
+    val cookieManager = WebProfiles.cookieManagerFor(tab.webView)
+    cookieManager.setAcceptCookie(true)
+    cookieManager.setAcceptThirdPartyCookies(
+        tab.webView,
+        tab.isIncognito || !prefs.getBoolean("block_third_party_cookies", false)
+    )
     resetBars()
     attachScrollListener(tab.webView)
     injectScrollTracker(tab.webView)
@@ -380,7 +409,8 @@ private fun MainActivity.bindTab(tab: BrowserTab) {
         onSslWarning = { request -> onSslWarningRequest(request) },
         onHttpsOnlyBlocked = { request -> onHttpsOnlyBlockedRequest(request) },
         onLeaveLinkScope = { url -> isActive() && openOutsideLinkScope(url, tab.profileId) },
-        bypassWebsiteBlocker = { isActive() && shortcutBypassesWebsiteBlocker() }
+        bypassWebsiteBlocker = { isActive() && shortcutBypassesWebsiteBlocker() },
+        onRendererGone = { view, _ -> (view as? OrbitWebView)?.let { onTabRendererGone(tab.id, it) } }
     )
     tab.webView.webChromeClient = OrbitWebChromeClient(
         isActive = isActive,

@@ -4,12 +4,18 @@ import android.net.Uri
 import android.view.ViewGroup
 import android.webkit.WebViewClient
 import ai.exelyn.orbit.browser.home.isOrbitHomeUrl
+import ai.exelyn.orbit.browser.lyn.LynCore
 import ai.exelyn.orbit.profiles.WebProfiles
 import java.text.Collator
 
 enum class TabSortMode { LAST_USED, SITE, TITLE }
 
 class TabManager {
+
+    private companion object {
+        const val RENDERER_CRASH_LIMIT = 2
+        const val RENDERER_CRASH_WINDOW_MS = 60_000L
+    }
 
     val tabs = mutableListOf<BrowserTab>()
     val groups = mutableListOf<TabGroup>()
@@ -20,7 +26,18 @@ class TabManager {
     val activeTab: BrowserTab? get() = tabs.getOrNull(activeIndex)
     val count: Int get() = tabs.size
 
+    private val rendererCrashTimes = HashMap<String, MutableList<Long>>()
+
     fun indexOf(tabId: String): Int = tabs.indexOfFirst { it.id == tabId }
+
+    /** Allows a couple of tab rebuilds after a renderer crash, then stops the crash loop. */
+    fun shouldRebuildAfterRendererCrash(tabId: String, now: Long = System.currentTimeMillis()): Boolean {
+        val times = rendererCrashTimes.getOrPut(tabId) { mutableListOf() }
+        times.removeAll { now - it > RENDERER_CRASH_WINDOW_MS }
+        if (times.size >= RENDERER_CRASH_LIMIT) return false
+        times.add(now)
+        return true
+    }
 
     fun find(tabId: String?): BrowserTab? = tabId?.let { id -> tabs.firstOrNull { it.id == id } }
 
@@ -46,6 +63,9 @@ class TabManager {
         val tab = tabs[index]
         val activeTabId = activeTab?.id
         val wasActive = tab.id == activeTabId
+        val tabCountBefore = tabs.size
+        val activeIndexBefore = activeIndex
+        rendererCrashTimes.remove(tab.id)
         if (tab.isIncognito) {
             tab.webView.clearCache(true)
             tab.webView.clearHistory()
@@ -60,12 +80,15 @@ class TabManager {
                 tabs.getOrNull(index)?.takeIf { it.groupId == groupId && !isGhostTab(it) }
                     ?: tabs.getOrNull(index - 1)?.takeIf { it.groupId == groupId && !isGhostTab(it) }
             }
+            val contracted = LynCore.nextActiveIndex(index, tabCountBefore, activeIndexBefore)
             activeIndex = when {
                 sibling != null -> tabs.indexOf(sibling)
+                contracted != null -> contracted
                 activeIndex >= tabs.size -> (tabs.size - 1).coerceAtLeast(0)
                 else -> activeIndex
             }
         }
+        if (tab.isIncognito && tabs.none { it.isIncognito }) WebProfiles.clearIncognitoData()
         pruneEmptyGroups()
     }
 
